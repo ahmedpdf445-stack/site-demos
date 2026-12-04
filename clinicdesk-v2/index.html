@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClinicDesk v2</title>
+<style>
+:root{--b:#1f4e8c;--g:#eef2f7;--ok:#1a7f4b;--bad:#b3261e;--w:#b26a00}
+*{box-sizing:border-box}body{font:15px system-ui,Tahoma,Arial;margin:0;background:var(--g);color:#1b1f24}
+header{background:var(--b);color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}
+nav button,.btn{background:#fff;color:var(--b);border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600;font:inherit;font-weight:600}
+nav button.on{background:#ffd54a;color:#222}.btn.p{background:var(--b);color:#fff}.btn.s{padding:3px 8px;font-size:12px}.btn.r{background:#f5c6c2;color:#600}
+main{max-width:1050px;margin:14px auto;padding:0 12px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 10px;font-size:16px}h3{margin:14px 0 6px;font-size:14px;color:var(--b)}
+label{display:block;margin:8px 0 3px;font-size:13px;color:#555}
+input,select,textarea{width:100%;padding:8px;border:1px solid #c5ccd6;border-radius:6px;font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slot{padding:6px 10px;border:1px solid var(--b);border-radius:6px;background:#fff;color:var(--b);cursor:pointer}
+.slot.sel{background:var(--b);color:#fff}.slot.taken{opacity:.35;pointer-events:none;text-decoration:line-through}
+table{width:100%;border-collapse:collapse}th,td{padding:7px;border-bottom:1px solid #e3e7ee;text-align:start;font-size:14px;vertical-align:top}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+.booked{background:#5b6b7f}.arrived{background:var(--w)}.done{background:var(--ok)}.noshow{background:var(--bad)}.cancelled{background:#888}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:var(--g);border-radius:8px;padding:10px}.kpi b{display:block;font-size:21px}
+a.wa{color:#fff;background:#25d366;padding:3px 8px;border-radius:6px;text-decoration:none;font-size:13px}
+small{color:#666}.demo{background:#fff3cd;padding:6px 12px;font-size:13px;text-align:center}
+.safe{background:#e8f1fb;border-inline-start:4px solid var(--b);padding:8px 12px;font-size:13px;margin-bottom:12px;border-radius:4px}
+a.lk{color:var(--b);cursor:pointer;text-decoration:underline}
+.att{display:inline-block;margin:4px;font-size:12px}.att img{max-height:70px;border-radius:4px;display:block}
+@media print{header,nav,.noprint,.demo{display:none}}
+</style></head><body>
+<div id="demobar" class="demo" style="display:none"></div>
+<header><h1 id="title"></h1><nav id="nav"></nav><select id="spsel" style="width:auto;display:none"></select><button class="btn" id="lang">AR/EN</button></header>
+<main id="main"></main>
+<script src="config.js"></script><script src="specialties.js"></script>
+<script>
+const C=window.CLINIC_CONFIG,SP=window.SPECIALTIES;
+const T={en:{today:"Today",book:"Book",patients:"Patients",report:"Report",data:"Data",name:"Full name",phone:"Phone (WhatsApp)",dob:"Date of birth",sex:"Sex",male:"Male",female:"Female",doctor:"Doctor",service:"Service",date:"Date",time:"Time",status:"Status",booked:"Booked",arrived:"Arrived",done:"Done",noshow:"No-show",cancelled:"Cancelled",cancel:"Cancel",none:"Nothing yet",pick:"Pick a free time",closed:"Clinic closed that day",saved:"Saved",save:"Save",open:"Open visit",newp:"New patient",search:"Search name or phone",file:"Patient file",intake:"Intake",visits:"Visits",complaint:"Chief complaint",history:"History",exam:"Examination",plan:"Treatment plan (doctor's)",dx:"Diagnosis (entered by the doctor)",rx:"Prescription (text, written by the doctor)",notes:"Other notes",att:"Attachments (photos, reports, x-rays)",addatt:"Add file",followup:"Follow-up",fudate:"Follow-up date",futime:"Time",fubtn:"Schedule follow-up",fuset:"Follow-up booked",invoice:"Invoice",item:"Item",price:"Price",add:"Add",total:"Total",paid:"Paid",due:"Due",pay:"Record payment",amount:"Amount",method:"Method",cash:"Cash",card:"Card",transfer:"Transfer",safe:"Everything on this page is typed by the doctor. This software does not diagnose and does not recommend treatment. It records and organises.",newvisit:"New visit",print:"Print",tomorrow:"Tomorrow's reminders",remind:"WhatsApp reminder",msg:(n,d,t,c)=>`Hello ${n}, reminder of your appointment at ${c} on ${d} at ${t}. Reply 1 to confirm or 2 to cancel.`,kv:"Visits",kb:"Billed",kc:"Collected",ko:"Outstanding",kn:"No-show rate",range:"Last 30 days",topi:"Billed by item",demo:"Load demo data",clear:"Erase all data",csv:"Export invoices CSV",bk:"Download backup",rs:"Restore backup",sure:"Erase everything?",demonote:"DEMO DATA: made-up people for showing how it works. Not real patients.",backupnote:"Data stays in this browser on this computer. Download a backup weekly. Attachments over 1.5 MB are refused to protect browser storage.",toobig:"File too large (max 1.5 MB)",lastv:"Last visit",bookfor:"Book for patient",age:"Age",del:"Delete",back:"Back",specialty:"Specialty",recent:"Recent visits",nofile:"No patients",newbook:"Book appointment"},
+ar:{today:"اليوم",book:"حجز",patients:"المرضى",report:"التقرير",data:"البيانات",name:"الاسم بالكامل",phone:"الموبايل (واتساب)",dob:"تاريخ الميلاد",sex:"النوع",male:"ذكر",female:"أنثى",doctor:"الدكتور",service:"الخدمة",date:"التاريخ",time:"الوقت",status:"الحالة",booked:"محجوز",arrived:"وصل",done:"تم",noshow:"لم يحضر",cancelled:"ملغي",cancel:"إلغاء",none:"لا يوجد",pick:"اختر ميعاداً",closed:"العيادة مغلقة",saved:"تم الحفظ",save:"حفظ",open:"فتح الزيارة",newp:"مريض جديد",search:"ابحث بالاسم أو الموبايل",file:"ملف المريض",intake:"بيانات أولية",visits:"الزيارات",complaint:"الشكوى الرئيسية",history:"التاريخ المرضي",exam:"الفحص",plan:"خطة العلاج (بقرار الطبيب)",dx:"التشخيص (يكتبه الطبيب)",rx:"الروشتة (نص يكتبه الطبيب)",notes:"ملاحظات أخرى",att:"مرفقات (صور، تقارير، أشعة)",addatt:"إضافة ملف",followup:"المتابعة",fudate:"تاريخ المتابعة",futime:"الوقت",fubtn:"حجز المتابعة",fuset:"تم حجز المتابعة",invoice:"الفاتورة",item:"البند",price:"السعر",add:"إضافة",total:"الإجمالي",paid:"المدفوع",due:"المتبقي",pay:"تسجيل دفعة",amount:"المبلغ",method:"الطريقة",cash:"نقداً",card:"بطاقة",transfer:"تحويل",safe:"كل ما في هذه الصفحة يكتبه الطبيب. البرنامج لا يشخّص ولا يوصي بعلاج. هو يسجّل وينظّم فقط.",newvisit:"زيارة جديدة",print:"طباعة",tomorrow:"تذكيرات الغد",remind:"تذكير واتساب",msg:(n,d,t,c)=>`أهلاً ${n}، تذكير بموعدك في ${c} يوم ${d} الساعة ${t}. ردّ بـ 1 للتأكيد أو 2 للإلغاء.`,kv:"الزيارات",kb:"المفوتر",kc:"المحصّل",ko:"المتبقي",kn:"نسبة عدم الحضور",range:"آخر 30 يوم",topi:"المفوتر حسب البند",demo:"تحميل بيانات تجريبية",clear:"مسح كل البيانات",csv:"تصدير الفواتير CSV",bk:"تنزيل نسخة احتياطية",rs:"استرجاع نسخة",sure:"مسح كل شيء؟",demonote:"بيانات تجريبية: أسماء مختلقة لشرح طريقة العمل. ليسوا مرضى حقيقيين.",backupnote:"البيانات محفوظة في هذا المتصفح على هذا الجهاز. نزّل نسخة احتياطية أسبوعياً. الملفات فوق 1.5 ميجا مرفوضة لحماية التخزين.",toobig:"الملف كبير (الحد 1.5 ميجا)",lastv:"آخر زيارة",bookfor:"حجز للمريض",age:"السن",del:"حذف",back:"رجوع",specialty:"التخصص",recent:"آخر الزيارات",nofile:"لا يوجد مرضى",newbook:"حجز موعد"}};
+let lang=localStorage.cd2_lang||C.language,view="today",arg=null,KEY="clinicdesk_v2";
+const t=k=>T[lang][k];const spec=()=>SP[C.specialty]||SP.general;
+let db=JSON.parse(localStorage.getItem(KEY)||'{"patients":[],"visits":[],"appts":[],"inv":[],"demo":false}');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("Storage full. Download a backup and remove large attachments.")}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const todayS=()=>iso(new Date());const addD=n=>iso(new Date(Date.now()+n*864e5));
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P=id=>db.patients.find(p=>p.id==id)||{name:"?",phone:""};
+const doc=id=>(C.doctors.find(d=>d.id==id)||{name:"?"}).name;
+const svc=id=>C.services.find(s=>s.id==id)||{name:"?",price:0};
+const fl=f=>f[lang]||f.en;
+const age=d=>d?Math.floor((Date.now()-new Date(d))/31557600000):"";
+function slots(date,did){const [oh,om]=C.open.split(":").map(Number),[ch,cm]=C.close.split(":").map(Number);
+ if(C.days_off.includes(new Date(date+"T12:00").getDay()))return null;const out=[];
+ for(let m=oh*60+om;m+C.slot_minutes<=ch*60+cm;m+=C.slot_minutes)out.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
+ const tk=db.appts.filter(a=>a.date==date&&a.doctor==did&&a.status!="cancelled").map(a=>a.time);return out.map(s=>({s,taken:tk.includes(s)}));}
+function wa(p,msg){let n=String(p).replace(/\D/g,"");if(n.startsWith("0"))n=C.country_code+n.slice(1);return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`}
+const tag=s=>`<span class="tag ${s}">${t(s)}</span>`;
+function go(v,a){view=v;arg=a||null;render();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+ title.textContent="ClinicDesk · "+C.name+" · "+(spec()[lang]);
+ nav.innerHTML=["today","book","patients","report","data"].map(v=>`<button class="${(view==v||(v=="patients"&&(view=="patient"||view=="visit")))?"on":""}" onclick="go('${v}')">${t(v)}</button>`).join("");
+ demobar.style.display=db.demo?"block":"none";demobar.textContent=t("demonote");
+ main.innerHTML=({today:todayV,book:bookV,patients:patientsV,patient:patientV,visit:visitV,report:reportV,data:dataV})[view]();
+ if(view=="book")wireBook();if(view=="visit")wireVisit();}
+/* ---------- today ---------- */
+function apptRows(list,remind){return list.length?`<table><tr><th>${t("time")}</th><th>${t("name")}</th><th>${t("doctor")}</th><th>${t("service")}</th><th>${t("status")}</th><th></th></tr>`+list.map(a=>{const p=P(a.pid);return `<tr><td>${a.date==todayS()?"":a.date+" "}${a.time}</td><td><a class="lk" onclick="go('patient','${a.pid}')">${esc(p.name)}</a><br><small>${esc(p.phone)}</small></td><td>${esc(doc(a.doctor))}</td><td>${esc(svc(a.service).name)}</td><td>${tag(a.status)}</td><td>`+(remind?`<a class="wa" target="_blank" href="${wa(p.phone,t("msg")(p.name,a.date,a.time,C.name))}">${t("remind")}</a>`:`<button class="btn p s" onclick="openVisit('${a.id}')">${t("open")}</button> <button class="btn s" onclick="setS('${a.id}','noshow')">${t("noshow")}</button> <button class="btn s" onclick="setS('${a.id}','cancelled')">${t("cancel")}</button>`)+`</td></tr>`}).join("")+"</table>":`<small>${t("none")}</small>`}
+window.setS=(id,s)=>{db.appts.find(a=>a.id==id).status=s;save();render()};
+window.openVisit=id=>{const a=db.appts.find(x=>x.id==id);if(!a.visitId){const v={id:uid(),pid:a.pid,date:a.date,doctor:a.doctor,complaint:"",history:"",exam:{},plan:{},dx:"",rx:"",notes:"",att:[],followup:"",apptId:a.id};db.visits.push(v);a.visitId=v.id;const inv={id:uid(),vid:v.id,pid:a.pid,date:a.date,items:[{desc:svc(a.service).name,price:svc(a.service).price}],paid:[]};db.inv.push(inv)}
+ if(a.status=="booked")a.status="arrived";save();go("visit",a.visitId)};
+function todayV(){const by=(a,b)=>a.time.localeCompare(b.time),tm=addD(1);
+ return `<div class="card"><h2>${t("today")} (${todayS()})</h2>${apptRows(db.appts.filter(a=>a.date==todayS()).sort(by),false)}</div><div class="card"><h2>${t("tomorrow")} (${tm})</h2>${apptRows(db.appts.filter(a=>a.date==tm&&a.status=="booked").sort(by),true)}</div>`}
+/* ---------- book ---------- */
+let pick=null;
+function bookV(){const pre=arg||"";return `<div class="card"><h2>${t("newbook")}</h2><div class="row">
+ <div><label>${t("bookfor")}</label><select id="bp"><option value="">+ ${t("newp")}</option>${db.patients.map(p=>`<option value="${p.id}" ${p.id==pre?"selected":""}>${esc(p.name)} · ${esc(p.phone)}</option>`).join("")}</select></div>
+ <div id="np"><label>${t("name")}</label><input id="bn"><label>${t("phone")}</label><input id="bph" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+ <div><label>${t("doctor")}</label><select id="bdoc">${C.doctors.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>
+ <label>${t("service")}</label><select id="bs">${C.services.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.price} ${C.currency}</option>`).join("")}</select>
+ <label>${t("date")}</label><input type="date" id="bd" value="${todayS()}" min="${todayS()}"></div></div>
+ <label>${t("time")}</label><div id="sl" class="slots"></div><p><button class="btn p" id="bsave">${t("book")}</button> <span id="bmsg"></span></p></div>`}
+function wireBook(){pick=null;const tog=()=>np.style.display=bp.value?"none":"block";bp.onchange=tog;tog();
+ const draw=()=>{const s=slots(bd.value,bdoc.value);sl.innerHTML=s?s.map(x=>`<span class="slot ${x.taken?"taken":""}" data-t="${x.s}">${x.s}</span>`).join(""):`<small>${t("closed")}</small>`;sl.querySelectorAll(".slot").forEach(e=>e.onclick=()=>{pick=e.dataset.t;sl.querySelectorAll(".slot").forEach(z=>z.classList.remove("sel"));e.classList.add("sel")})};
+ bd.onchange=bdoc.onchange=draw;draw();
+ bsave.onclick=()=>{let pid=bp.value;if(!pid){if(!bn.value.trim()||!bph.value.trim()){bmsg.textContent=t("name");return}pid=uid();db.patients.push({id:pid,name:bn.value.trim(),phone:bph.value.trim(),dob:"",sex:"",intake:{}})}
+  if(!pick){bmsg.textContent=t("pick");return}
+  db.appts.push({id:uid(),pid,doctor:bdoc.value,service:bs.value,date:bd.value,time:pick,status:"booked"});save();go("today")}}
+/* ---------- patients ---------- */
+let q="";
+function patientsV(){const L=db.patients.filter(p=>!q||(p.name+p.phone).toLowerCase().includes(q.toLowerCase()));
+ return `<div class="card"><h2>${t("patients")} (${db.patients.length})</h2><div class="row"><input id="sq" placeholder="${t("search")}" value="${esc(q)}" oninput="q=this.value;render();document.getElementById('sq').focus();var e=document.getElementById('sq');e.setSelectionRange(e.value.length,e.value.length)"><div><button class="btn p" onclick="newPatient()">+ ${t("newp")}</button></div></div>`+(L.length?`<table><tr><th>${t("name")}</th><th>${t("phone")}</th><th>${t("age")}</th><th>${t("visits")}</th><th>${t("lastv")}</th></tr>`+L.map(p=>{const v=db.visits.filter(x=>x.pid==p.id).sort((a,b)=>a.date<b.date?1:-1);return `<tr><td><a class="lk" onclick="go('patient','${p.id}')">${esc(p.name)}</a></td><td>${esc(p.phone)}</td><td>${age(p.dob)}</td><td>${v.length}</td><td>${v[0]?v[0].date:"-"}</td></tr>`}).join("")+"</table>":`<p><small>${t("nofile")}</small></p>`)+"</div>"}
+window.newPatient=()=>{const id=uid();db.patients.push({id,name:"",phone:"",dob:"",sex:"",intake:{}});save();go("patient",id)};
+function fieldHtml(f,val,pre){const v=esc(val||"");const id=`data-f="${pre}.${f.k}"`;
+ if(f.type=="area")return `<div><label>${esc(fl(f))}</label><textarea rows="3" ${id}>${v}</textarea></div>`;
+ if(f.type=="sel")return `<div><label>${esc(fl(f))}</label><select ${id}>${f.opts.map(o=>`<option ${o==val?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+ return `<div><label>${esc(fl(f))}</label><input ${f.type=="num"?'type="number" step="any"':""} ${id} value="${v}"></div>`}
+function collect(scope){const o={};scope.querySelectorAll("[data-f]").forEach(e=>{const [a,b]=e.dataset.f.split(".");(o[a]=o[a]||{})[b]=e.value});return o}
+function patientV(){const p=db.patients.find(x=>x.id==arg);if(!p)return "";
+ const vs=db.visits.filter(v=>v.pid==p.id).sort((a,b)=>a.date<b.date?1:-1);
+ return `<div class="card"><button class="btn s" onclick="go('patients')">← ${t("back")}</button> <h2 style="display:inline">${t("file")}: ${esc(p.name)||"…"}</h2>
+ <div class="row" id="pf"><div><label>${t("name")}</label><input data-f="p.name" value="${esc(p.name)}"></div><div><label>${t("phone")}</label><input data-f="p.phone" value="${esc(p.phone)}"></div><div><label>${t("dob")}</label><input type="date" data-f="p.dob" value="${esc(p.dob)}"></div><div><label>${t("sex")}</label><select data-f="p.sex"><option value=""></option><option value="m" ${p.sex=="m"?"selected":""}>${t("male")}</option><option value="f" ${p.sex=="f"?"selected":""}>${t("female")}</option></select></div></div>
+ <h3>${t("intake")} · ${spec()[lang]}</h3><div class="row" id="pi">${spec().intake.map(f=>fieldHtml(f,(p.intake||{})[f.k],"i")).join("")}</div>
+ <p><button class="btn p" onclick="savePatient('${p.id}')">${t("save")}</button> <button class="btn" onclick="go('book','${p.id}')">${t("newbook")}</button> <button class="btn" onclick="newVisit('${p.id}')">${t("newvisit")}</button></p></div>
+ <div class="card"><h2>${t("visits")} (${vs.length})</h2>`+(vs.length?`<table><tr><th>${t("date")}</th><th>${t("doctor")}</th><th>${t("complaint")}</th><th>${t("invoice")}</th><th></th></tr>`+vs.map(v=>{const i=inv(v.id);return `<tr><td>${v.date}</td><td>${esc(doc(v.doctor))}</td><td>${esc(v.complaint)}</td><td>${i?tot(i)+" "+C.currency+" / "+t("due")+" "+(tot(i)-pd(i)):""}</td><td><button class="btn s p" onclick="go('visit','${v.id}')">${t("open")}</button></td></tr>`}).join("")+"</table>":`<small>${t("none")}</small>`)+"</div>"}
+window.savePatient=id=>{const p=db.patients.find(x=>x.id==id),o=collect(pf);Object.assign(p,o.p||{});p.intake=collect(pi).i||{};save();render()};
+window.newVisit=pid=>{const v={id:uid(),pid,date:todayS(),doctor:C.doctors[0].id,complaint:"",history:"",exam:{},plan:{},dx:"",rx:"",notes:"",att:[],followup:"",apptId:""};db.visits.push(v);db.inv.push({id:uid(),vid:v.id,pid,date:v.date,items:[],paid:[]});save();go("visit",v.id)};
+/* ---------- visit ---------- */
+const inv=vid=>db.inv.find(i=>i.vid==vid),tot=i=>i.items.reduce((s,x)=>s+Number(x.price||0),0),pd=i=>i.paid.reduce((s,x)=>s+Number(x.amount||0),0);
+function visitV(){const v=db.visits.find(x=>x.id==arg);if(!v)return "";const p=P(v.pid),i=inv(v.id)||{items:[],paid:[]};const S=spec();
+ const hist=db.visits.filter(x=>x.pid==v.pid&&x.id!=v.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);
+ return `<div class="safe noprint">${t("safe")}</div><div class="card"><button class="btn s" onclick="go('patient','${v.pid}')">← ${esc(p.name)}</button> <h2 style="display:inline">${t("newvisit")} · ${v.date}</h2>
+ <p><small>${esc(p.name)} · ${esc(p.phone)} ${p.dob?"· "+t("age")+" "+age(p.dob):""}</small></p>
+ ${hist.length?`<p><small>${t("recent")}: ${hist.map(h=>`<a class="lk" onclick="go('visit','${h.id}')">${h.date}</a>`).join(" · ")}</small></p>`:""}
+ <div id="vf"><div class="row"><div><label>${t("date")}</label><input type="date" data-f="v.date" value="${v.date}"></div><div><label>${t("doctor")}</label><select data-f="v.doctor">${C.doctors.map(d=>`<option value="${d.id}" ${d.id==v.doctor?"selected":""}>${esc(d.name)}</option>`).join("")}</select></div></div>
+ <label>${t("complaint")}</label><textarea rows="2" data-f="v.complaint">${esc(v.complaint)}</textarea>
+ <label>${t("history")}</label><textarea rows="3" data-f="v.history">${esc(v.history)}</textarea>
+ <h3>${t("exam")} · ${S[lang]}</h3><div class="row">${S.exam.map(f=>fieldHtml(f,v.exam[f.k],"e")).join("")}</div>
+ <label>${t("dx")}</label><textarea rows="2" data-f="v.dx">${esc(v.dx)}</textarea>
+ <h3>${t("plan")}</h3><div class="row">${S.plan.map(f=>fieldHtml(f,v.plan[f.k],"pl")).join("")}</div>
+ <label>${t("rx")}</label><textarea rows="4" data-f="v.rx">${esc(v.rx)}</textarea>
+ <label>${t("notes")}</label><textarea rows="2" data-f="v.notes">${esc(v.notes)}</textarea></div>
+ <h3>${t("att")}</h3><div>${v.att.map((a,k)=>`<span class="att">${a.type.startsWith("image")?`<img src="${a.data}">`:""}<a class="lk" href="${a.data}" download="${esc(a.name)}">${esc(a.name)}</a> <a class="lk" onclick="delAtt('${v.id}',${k})">×</a></span>`).join("")}</div><input type="file" id="af" style="width:auto"> <small>${t("addatt")}</small>
+ <p class="noprint"><button class="btn p" onclick="saveVisit('${v.id}')">${t("save")}</button> <button class="btn" onclick="saveVisit('${v.id}');window.print()">${t("print")}</button> <span id="vmsg"></span></p></div>
+ <div class="card"><h2>${t("followup")}</h2>${v.followup?`<p>✔ ${t("fuset")}: ${esc(v.followup)}</p>`:""}<div class="row"><div><label>${t("fudate")}</label><input type="date" id="fd" min="${todayS()}"></div><div><label>${t("service")}</label><select id="fs">${C.services.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div></div><label>${t("futime")}</label><div id="fsl" class="slots"></div><p><button class="btn p" id="fbtn">${t("fubtn")}</button></p></div>
+ <div class="card"><h2>${t("invoice")}</h2><table><tr><th>${t("item")}</th><th>${t("price")} (${C.currency})</th><th></th></tr>${i.items.map((x,k)=>`<tr><td>${esc(x.desc)}</td><td>${x.price}</td><td><a class="lk" onclick="delItem('${v.id}',${k})">×</a></td></tr>`).join("")}</table>
+ <div class="row"><div><select id="is"><option value="">—</option>${C.services.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.price}</option>`).join("")}</select></div><div><input id="id" placeholder="${t("item")}"></div><div><input id="ip" type="number" placeholder="${t("price")}"></div><div><button class="btn" onclick="addItem('${v.id}')">${t("add")}</button></div></div>
+ <p><b>${t("total")}: ${tot(i)} ${C.currency}</b> · ${t("paid")}: ${pd(i)} · <b>${t("due")}: ${tot(i)-pd(i)}</b></p>
+ ${i.paid.map(x=>`<small>${x.date} · ${x.amount} · ${t(x.method)}</small><br>`).join("")}
+ <div class="row"><div><label>${t("amount")}</label><input id="pa" type="number" value="${Math.max(0,tot(i)-pd(i))}"></div><div><label>${t("method")}</label><select id="pm"><option value="cash">${t("cash")}</option><option value="card">${t("card")}</option><option value="transfer">${t("transfer")}</option></select></div><div style="align-self:end"><button class="btn p" onclick="addPay('${v.id}')">${t("pay")}</button></div></div></div>`}
+function wireVisit(){const v=db.visits.find(x=>x.id==arg);
+ af.onchange=()=>{const f=af.files[0];if(!f)return;if(f.size>1.5e6){alert(t("toobig"));return}const r=new FileReader();r.onload=()=>{saveVisit(v.id,1);v.att.push({name:f.name,type:f.type,data:r.result});save();render()};r.readAsDataURL(f)};
+ const draw=()=>{if(!fd.value){fsl.innerHTML="";return}const s=slots(fd.value,v.doctor);fsl.innerHTML=s?s.map(x=>`<span class="slot ${x.taken?"taken":""}" data-t="${x.s}">${x.s}</span>`).join(""):`<small>${t("closed")}</small>`;fsl.querySelectorAll(".slot").forEach(e=>e.onclick=()=>{pick=e.dataset.t;fsl.querySelectorAll(".slot").forEach(z=>z.classList.remove("sel"));e.classList.add("sel")})};pick=null;fd.onchange=draw;
+ fbtn.onclick=()=>{if(!fd.value||!pick)return;saveVisit(v.id,1);db.appts.push({id:uid(),pid:v.pid,doctor:v.doctor,service:fs.value,date:fd.value,time:pick,status:"booked"});v.followup=fd.value+" "+pick;save();render()}}
+window.saveVisit=(id,quiet)=>{const v=db.visits.find(x=>x.id==id),o=collect(vf);Object.assign(v,o.v||{});v.exam=collect(document.getElementById("main")).e||{};v.plan=collect(document.getElementById("main")).pl||{};save();if(!quiet){const m=document.getElementById("vmsg");if(m)m.textContent="✔ "+t("saved")}};
+window.delAtt=(id,k)=>{const v=db.visits.find(x=>x.id==id);saveVisit(id,1);v.att.splice(k,1);save();render()};
+window.addItem=id=>{saveVisit(id,1);const i=inv(id),s=document.getElementById("is").value;let d=document.getElementById("id").value,p=document.getElementById("ip").value;if(s){d=d||svc(s).name;p=p||svc(s).price}if(!d)return;i.items.push({desc:d,price:Number(p||0)});save();render()};
+window.delItem=(id,k)=>{saveVisit(id,1);inv(id).items.splice(k,1);save();render()};
+window.addPay=id=>{saveVisit(id,1);const a=Number(document.getElementById("pa").value);if(a<=0)return;inv(id).paid.push({date:todayS(),amount:a,method:document.getElementById("pm").value});const v=db.visits.find(x=>x.id==id),ap=db.appts.find(x=>x.visitId==id);if(ap&&tot(inv(id))-pd(inv(id))<=0)ap.status="done";save();render()};
+/* ---------- report ---------- */
+function reportV(){const from=addD(-30),V=db.visits.filter(v=>v.date>=from&&v.date<=todayS()),I=V.map(v=>inv(v.id)).filter(Boolean);
+ const billed=I.reduce((s,i)=>s+tot(i),0),coll=I.reduce((s,i)=>s+pd(i),0),A=db.appts.filter(a=>a.date>=from&&a.date<=todayS()),ns=A.filter(a=>a.status=="noshow").length,den=A.filter(a=>["done","noshow","arrived"].includes(a.status)).length,by={};
+ I.forEach(i=>i.items.forEach(x=>by[x.desc]=(by[x.desc]||0)+Number(x.price||0)));
+ return `<div class="card"><h2>${t("report")} · ${t("range")}</h2><div class="kpi"><div><small>${t("kv")}</small><b>${V.length}</b></div><div><small>${t("kb")}</small><b>${billed} ${C.currency}</b></div><div><small>${t("kc")}</small><b>${coll} ${C.currency}</b></div><div><small>${t("ko")}</small><b>${billed-coll} ${C.currency}</b></div><div><small>${t("kn")}</small><b>${den?Math.round(100*ns/den):0}%</b></div></div></div><div class="card"><h2>${t("topi")}</h2>`+(Object.keys(by).length?"<table>"+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v} ${C.currency}</td></tr>`).join("")+"</table>":`<small>${t("none")}</small>`)+"</div>"}
+/* ---------- data ---------- */
+function dataV(){return `<div class="card"><h2>${t("data")}</h2><p><button class="btn p" onclick="csv()">${t("csv")}</button> <button class="btn p" onclick="bk()">${t("bk")}</button> <label class="btn p" style="display:inline-block">${t("rs")}<input type="file" hidden onchange="rs(this)"></label></p><p><button class="btn" onclick="demo()">${t("demo")}</button> <button class="btn r" onclick="if(confirm(t('sure'))){db={patients:[],visits:[],appts:[],inv:[],demo:false};save();render()}">${t("clear")}</button></p><small>${t("backupnote")}</small></div>`}
+function dl(n,x,ty){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x],{type:ty}));a.download=n;a.click()}
+window.csv=()=>dl("invoices.csv","\ufeffdate,patient,item,price,paid_total_for_visit\n"+db.inv.flatMap(i=>i.items.map(x=>[i.date,P(i.pid).name,x.desc,x.price,pd(i)].map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(","))).join("\n"),"text/csv");
+window.bk=()=>dl("clinicdesk-backup.json",JSON.stringify(db),"application/json");
+window.rs=i=>{const r=new FileReader();r.onload=()=>{db=JSON.parse(r.result);save();render()};r.readAsText(i.files[0])};
+window.demo=()=>{db={patients:[],visits:[],appts:[],inv:[],demo:true};const S=spec(),N=["Demo Patient A","Demo Patient B","Demo Patient C","Demo Patient D","Demo Patient E","Demo Patient F"];
+ N.forEach((n,k)=>db.patients.push({id:"dp"+k,name:n,phone:"0100000"+(1000+k),dob:(1980+k*7)+"-03-1"+k,sex:k%2?"f":"m",intake:{}}));let n=0;
+ for(let d=-14;d<=2;d++){const dt=new Date(Date.now()+d*864e5),ds=iso(dt);if(C.days_off.includes(dt.getDay()))continue;
+  for(let k=0;k<3;k++){const s=slots(ds,C.doctors[k%C.doctors.length].id);if(!s)continue;const pid="dp"+((n+k)%6),sv=C.services[(n+k)%C.services.length],tm=s[(k*5+3)%s.length].s;n++;
+   const a={id:"da"+n,pid,doctor:C.doctors[k%C.doctors.length].id,service:sv.id,date:ds,time:tm,status:d<0?(n%6==0?"noshow":"done"):(d==0&&k==0?"arrived":"booked")};db.appts.push(a);
+   if(d<0&&a.status=="done"){const v={id:"dv"+n,pid,date:ds,doctor:a.doctor,complaint:"(demo) sample complaint text",history:"",exam:{},plan:{},dx:"",rx:"",notes:"",att:[],followup:"",apptId:a.id};db.visits.push(v);a.visitId=v.id;db.inv.push({id:"di"+n,vid:v.id,pid,date:ds,items:[{desc:sv.name,price:sv.price}],paid:[{date:ds,amount:n%4==0?Math.round(sv.price/2):sv.price,method:"cash"}]})}}}
+ save();view="today";render()};
+
+document.getElementById("lang").onclick=()=>{lang=lang=="en"?"ar":"en";localStorage.cd2_lang=lang;render()};
+const qs=new URLSearchParams(location.search);if(qs.get("demo")){if(qs.get("spec"))C.specialty=qs.get("spec");demo();if(qs.get("lang"))lang=qs.get("lang");view=qs.get("view")||"today";arg=null;
+ if(view=="visit"){const v=db.visits[db.visits.length-1];arg=v.id;v.complaint="(demo) sample complaint";}if(view=="patient")arg="dp0"}
+if(C.demo_site){C.specialty=localStorage.cd2_spec||C.specialty;spsel.style.display="block";spsel.innerHTML=Object.keys(SP).map(k=>`<option value="${k}">${SP[k].en} / ${SP[k].ar}</option>`).join("");spsel.value=C.specialty;spsel.onchange=()=>{C.specialty=spsel.value;localStorage.cd2_spec=C.specialty;render()};if(!db.patients.length&&!qs.get("demo"))demo();}
+render();
+</script></body></html>
