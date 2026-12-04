@@ -63,7 +63,7 @@ function book(){const d=document.getElementById("bd")?.value||todayS();
  return `<div class="card"><h2>${t("book")}</h2><div class="row">
  <div><label>${t("name")}</label><input id="bn"></div><div><label>${t("phone")}</label><input id="bp" inputmode="tel" placeholder="01XXXXXXXXX"></div>
  <div><label>${t("doctor")}</label><select id="bdoc">${C.doctors.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.specialty)})</option>`).join("")}</select></div>
- <div><label>${t("service")}</label><select id="bs">${C.services.map(x=>`<option value="${x.id}">${esc(x.name)} · ${x.price} ${C.currency}</option>`).join("")}</select></div>
+ <div><label>${t("service")}</label><select id="bs">${C.services.map(x=>`<option value="${x.id}">${esc(x.name)}${x.price?" · "+x.price+" "+C.currency:""}</option>`).join("")}</select></div>
  <div><label>${t("date")}</label><input type="date" id="bd" value="${d}" min="${todayS()}"></div></div>
  <label>${t("time")}</label><div id="sl" class="slots"></div>
  <label>${t("notes")}</label><textarea id="bnt" rows="2"></textarea><p><button class="btn" style="background:var(--b);color:#fff" id="bsave">${t("save")}</button> <span id="bmsg"></span></p></div>`;}
