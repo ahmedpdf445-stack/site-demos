@@ -6,7 +6,7 @@ window.CLINIC_CONFIG = {
   slot_minutes: 20,
   open: "10:00",
   close: "20:00",
-  days_off: [5],
+  days_off: [],
   doctors: [
     { id: "d1", name: "د. محمد عمارة", specialty: "تقويم وتجميل الأسنان" }
   ],
