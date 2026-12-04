@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oonas Dive Club — request a course (demo)</title>
+<style>
+:root{--sea:#0a3d4f;--teal:#0f7a8a;--sand:#f4efe6;--ink:#12303a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--sand);color:var(--ink);line-height:1.5}
+.demo-note{background:#1d1d1d;color:#ffd479;font-size:12.5px;padding:8px 14px;text-align:center}
+header{background:linear-gradient(160deg,#0a3d4f,#0f7a8a);color:#fff;padding:28px 18px 22px}
+header h1{margin:0 0 6px;font-size:22px;letter-spacing:.2px}
+header p{margin:0;font-size:14px;opacity:.9}
+main{padding:16px 14px 40px;max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--teal)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;font-size:15px;border:1px solid #c9d4d8;border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:74px;resize:vertical}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+button{margin-top:16px;width:100%;padding:14px;font-size:16px;font-weight:700;color:#fff;background:var(--teal);border:0;border-radius:9px;cursor:pointer}
+button:active{background:var(--sea)}
+.hint{font-size:12.5px;color:#5b6f76;margin:10px 0 0}
+.contact dl{margin:0;font-size:14px}
+.contact dt{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#7b8c92;margin-top:10px}
+.contact dd{margin:2px 0 0;font-weight:600}
+.contact a{color:var(--sea)}
+.fixes{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:14px;font-size:13.5px}
+.fixes b{display:block;margin-bottom:6px}
+.fixes ul{margin:6px 0 0;padding-left:18px}
+.fixes li{margin-bottom:6px}
+.wrong{background:#ffe9e6;padding:1px 4px;border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="demo-note">Demo built for Oonas Dive Club. Not connected to their systems.</div>
+<header>
+  <h1>Request a dive course</h1>
+  <p>Oonas Dive Club, Sharm El Sheikh. Pick a course, tell us the dates and how many of you, and it goes straight to the dive centre.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Your request</h2>
+    <form id="f" onsubmit="return send(event)">
+      <label for="course">Course</label>
+      <select id="course" required>
+        <option value="">Choose a course</option>
+        <option>Discover Scuba Diving (10+)</option>
+        <option>Bubblemakers (8 and 9 years)</option>
+        <option>PADI Open Water Diver</option>
+        <option>PADI Scuba Diver</option>
+        <option>Refresher / Scuba Review</option>
+        <option>PADI Advanced Open Water</option>
+        <option>Emergency First Responder</option>
+        <option>PADI Rescue Diver</option>
+        <option>Master Scuba Diver</option>
+        <option>PADI Divemaster</option>
+        <option>Specialty course</option>
+        <option>Daily diving or package</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label for="date">Preferred start date</label>
+          <input id="date" type="date" required>
+        </div>
+        <div>
+          <label for="divers">Divers</label>
+          <input id="divers" type="number" min="1" max="20" value="1" required>
+        </div>
+      </div>
+
+      <label for="level">Current certification</label>
+      <select id="level">
+        <option>None (never dived)</option>
+        <option>Discover Scuba / try dive</option>
+        <option>PADI Scuba Diver</option>
+        <option>PADI Open Water</option>
+        <option>PADI Advanced Open Water</option>
+        <option>PADI Rescue Diver</option>
+        <option>Divemaster or above</option>
+        <option>Other agency (SSI, CMAS, NAUI)</option>
+      </select>
+
+      <label for="stay">Accommodation</label>
+      <select id="stay">
+        <option>Not needed</option>
+        <option>Oonas hotel, please quote</option>
+        <option>Staying elsewhere in Sharm</option>
+      </select>
+
+      <label for="name">Your name</label>
+      <input id="name" required>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" required>
+
+      <label for="phone">WhatsApp number</label>
+      <input id="phone" inputmode="tel">
+
+      <label for="notes">Anything else</label>
+      <textarea id="notes" placeholder="Certification dates, medical notes, transfer needed"></textarea>
+
+      <button type="submit">Send request to the dive centre</button>
+      <p class="hint">This opens your email app with the request filled in and addressed to info@oonasdiveclub.com. Nothing is sent until you press send there.</p>
+    </form>
+  </div>
+
+  <div class="card contact">
+    <h2>Contact</h2>
+    <dl>
+      <dt>Email</dt>
+      <dd><a href="mailto:info@oonasdiveclub.com">info@oonasdiveclub.com</a></dd>
+      <dt>WhatsApp and phone</dt>
+      <dd><a href="tel:+201000348663">+20 100 034 8663</a></dd>
+      <dt>Landline</dt>
+      <dd><a href="tel:+20693600581">+20 69 360 0581</a></dd>
+    </dl>
+  </div>
+
+  <div class="fixes">
+    <b>What this demo changes</b>
+    <ul>
+      <li>The contact block above uses the details your own site already links to. The contact page header today shows another company's: <span class="wrong">sales@mds.healthcare</span>, <span class="wrong">+2 01111127217</span> and <span class="wrong">6 Ahmed Fakhry St, Nasr City</span>.</li>
+      <li>The form asks for course, date, divers and level, so a request arrives ready to quote instead of a free-text message.</li>
+      <li>No prices are shown here, because your site lists them on its own Prices page.</li>
+    </ul>
+  </div>
+</main>
+<script>
+function send(e){
+  e.preventDefault();
+  var g=function(id){return document.getElementById(id).value.trim()};
+  var lines=["Course: "+g('course'),"Start date: "+g('date'),"Divers: "+g('divers'),"Certification: "+g('level'),"Accommodation: "+g('stay'),"Name: "+g('name'),"Email: "+g('email'),"WhatsApp: "+g('phone'),"Notes: "+g('notes')];
+  var subject="Course request: "+g('course')+" on "+g('date');
+  location.href="mailto:info@oonasdiveclub.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(lines.join("\n"));
+  return false;
+}
+</script>
+</body>
+</html>
