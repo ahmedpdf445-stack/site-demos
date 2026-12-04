@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClinicDesk</title>
+<style>
+:root{--b:#1f4e8c;--g:#eef2f7;--ok:#1a7f4b;--bad:#b3261e;--w:#b26a00}
+*{box-sizing:border-box}body{font:15px system-ui,Arial;margin:0;background:var(--g);color:#1b1f24}
+header{background:var(--b);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+nav button,.btn{background:#fff;color:var(--b);border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600}
+nav button.on{background:#ffd54a;color:#222}
+main{max-width:1000px;margin:16px auto;padding:0 12px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 10px;font-size:16px}
+label{display:block;margin:8px 0 3px;font-size:13px;color:#555}
+input,select,textarea{width:100%;padding:8px;border:1px solid #c5ccd6;border-radius:6px;font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slot{padding:6px 10px;border:1px solid var(--b);border-radius:6px;background:#fff;color:var(--b);cursor:pointer}
+.slot.sel{background:var(--b);color:#fff}.slot.taken{opacity:.35;pointer-events:none;text-decoration:line-through}
+table{width:100%;border-collapse:collapse}th,td{padding:7px;border-bottom:1px solid #e3e7ee;text-align:start;font-size:14px}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+.booked{background:#5b6b7f}.arrived{background:var(--w)}.done{background:var(--ok)}.noshow{background:var(--bad)}.cancelled{background:#888}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:var(--g);border-radius:8px;padding:10px}.kpi b{display:block;font-size:22px}
+a.wa{color:#fff;background:#25d366;padding:3px 8px;border-radius:6px;text-decoration:none;font-size:13px}
+small{color:#666}.demo{background:#fff3cd;padding:6px 12px;font-size:13px;text-align:center}
+[dir=rtl] body{font-family:Tahoma,Arial}
+</style></head><body>
+<div id="demobar" class="demo" style="display:none"></div>
+<header><h1 id="title"></h1>
+<nav><button data-v="book"></button><button data-v="today"></button><button data-v="patients"></button><button data-v="report"></button><button data-v="setup"></button></nav>
+<button class="btn" id="lang">AR/EN</button></header>
+<main id="main"></main>
+<script src="config.js"></script>
+<script>var _s=(new URLSearchParams(location.search).get('c')||'').replace(/[^a-z0-9_-]/gi,'');if(_s)document.write('<scr'+'ipt src="c/'+_s+'.js"></scr'+'ipt>');</script>
+<script>
+const C=window.CLINIC_CONFIG;
+const T={en:{book:"Book",today:"Reception",patients:"Patients",report:"Report",setup:"Data",name:"Full name",phone:"Phone (WhatsApp)",doctor:"Doctor",service:"Service",date:"Date",time:"Time",notes:"Reason / notes",save:"Confirm booking",closed:"Clinic closed that day",pickslot:"Pick a time",saved:"Booked",status:"Status",remind:"WhatsApp reminder",noshow:"No-show",arrived:"Arrived",done:"Done",cancel:"Cancel",booked:"Booked",cancelled:"Cancelled",visits:"Visits",last:"Last visit",total:"Total",today_appts:"Today's appointments",none:"Nothing yet",kpi_b:"Booked",kpi_d:"Completed",kpi_n:"No-shows",kpi_r:"Revenue",noshowrate:"No-show rate",top:"Services by revenue",demo:"Load demo data",clear:"Erase all data",export:"Export CSV",backup:"Download backup",restore:"Restore backup",tomorrow:"Tomorrow's reminders",msg:(n,d,t,c)=>`Hello ${n}, this is a reminder of your appointment at ${c} on ${d} at ${t}. Reply 1 to confirm or 2 to cancel.`,range:"Last 30 days",demonote:"DEMO DATA: made-up people for showing how it works. Not real patients.",sure:"Erase everything?",paid:"Paid",amount:"Amount"},
+ar:{book:"حجز",today:"الاستقبال",patients:"المرضى",report:"التقرير",setup:"البيانات",name:"الاسم بالكامل",phone:"رقم الموبايل (واتساب)",doctor:"الدكتور",service:"الخدمة",date:"التاريخ",time:"الوقت",notes:"سبب الزيارة / ملاحظات",save:"تأكيد الحجز",closed:"العيادة مغلقة في هذا اليوم",pickslot:"اختر الميعاد",saved:"تم الحجز",status:"الحالة",remind:"تذكير واتساب",noshow:"لم يحضر",arrived:"وصل",done:"تم",cancel:"إلغاء",booked:"محجوز",cancelled:"ملغي",visits:"الزيارات",last:"آخر زيارة",total:"الإجمالي",today_appts:"مواعيد اليوم",none:"لا يوجد",kpi_b:"محجوز",kpi_d:"مكتمل",kpi_n:"لم يحضروا",kpi_r:"الإيراد",noshowrate:"نسبة عدم الحضور",top:"الخدمات حسب الإيراد",demo:"تحميل بيانات تجريبية",clear:"مسح كل البيانات",export:"تصدير CSV",backup:"تنزيل نسخة احتياطية",restore:"استرجاع نسخة",tomorrow:"تذكيرات الغد",msg:(n,d,t,c)=>`أهلاً ${n}، تذكير بموعدك في ${c} يوم ${d} الساعة ${t}. ردّ بـ 1 للتأكيد أو 2 للإلغاء.`,range:"آخر 30 يوم",demonote:"بيانات تجريبية: أسماء مختلقة لشرح طريقة العمل. ليسوا مرضى حقيقيين.",sure:"مسح كل شيء؟",paid:"مدفوع",amount:"المبلغ"}};
+let lang=localStorage.cd_lang||C.language,view="book",KEY="clinicdesk_v1";
+const t=k=>T[lang][k];
+let db=JSON.parse(localStorage.getItem(KEY)||'{"appts":[],"demo":false}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const iso=d=>d.toISOString().slice(0,10);
+const todayS=()=>iso(new Date());
+const svc=id=>C.services.find(s=>s.id==id)||{name:"?",price:0};
+const doc=id=>C.doctors.find(s=>s.id==id)||{name:"?"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function slots(date,did){const [oh,om]=C.open.split(":").map(Number),[ch,cm]=C.close.split(":").map(Number);
+ const wd=new Date(date+"T12:00").getDay();if(C.days_off.includes(wd))return null;
+ const out=[];for(let m=oh*60+om;m+C.slot_minutes<=ch*60+cm;m+=C.slot_minutes)out.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
+ const taken=db.appts.filter(a=>a.date==date&&a.doctor==did&&a.status!="cancelled").map(a=>a.time);
+ return out.map(s=>({s,taken:taken.includes(s)}));}
+function wa(p,msg){let n=p.replace(/\D/g,"");if(n.startsWith("0"))n=C.country_code+n.slice(1);return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;}
+let pick=null;
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+ document.getElementById("title").textContent="ClinicDesk · "+C.name;
+ document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.v);b.classList.toggle("on",b.dataset.v==view)});
+ const db_=document.getElementById("demobar");db_.style.display=db.demo?"block":"none";db_.textContent=t("demonote");
+ document.getElementById("main").innerHTML=({book,today:todayV,patients:patientsV,report:reportV,setup:setupV})[view]();
+ if(view=="book")wireBook();}
+function book(){const d=document.getElementById("bd")?.value||todayS();
+ return `<div class="card"><h2>${t("book")}</h2><div class="row">
+ <div><label>${t("name")}</label><input id="bn"></div><div><label>${t("phone")}</label><input id="bp" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+ <div><label>${t("doctor")}</label><select id="bdoc">${C.doctors.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.specialty)})</option>`).join("")}</select></div>
+ <div><label>${t("service")}</label><select id="bs">${C.services.map(x=>`<option value="${x.id}">${esc(x.name)} · ${x.price} ${C.currency}</option>`).join("")}</select></div>
+ <div><label>${t("date")}</label><input type="date" id="bd" value="${d}" min="${todayS()}"></div></div>
+ <label>${t("time")}</label><div id="sl" class="slots"></div>
+ <label>${t("notes")}</label><textarea id="bnt" rows="2"></textarea><p><button class="btn" style="background:var(--b);color:#fff" id="bsave">${t("save")}</button> <span id="bmsg"></span></p></div>`;}
+function wireBook(){pick=null;const draw=()=>{const s=slots(bd.value,bdoc.value);sl.innerHTML=s?s.map(x=>`<span class="slot ${x.taken?"taken":""}" data-t="${x.s}">${x.s}</span>`).join(""):`<small>${t("closed")}</small>`;
+  sl.querySelectorAll(".slot").forEach(e=>e.onclick=()=>{pick=e.dataset.t;sl.querySelectorAll(".slot").forEach(z=>z.classList.remove("sel"));e.classList.add("sel")});};
+ bd.onchange=bdoc.onchange=draw;draw();
+ bsave.onclick=()=>{if(!bn.value.trim()||!bp.value.trim()||!pick){bmsg.textContent=t("pickslot")+" / "+t("name");return}
+  db.appts.push({id:Date.now()+""+Math.random().toString(36).slice(2,5),name:bn.value.trim(),phone:bp.value.trim(),doctor:bdoc.value,service:bs.value,date:bd.value,time:pick,notes:bnt.value,status:"booked"});save();bmsg.textContent="✔ "+t("saved");bn.value=bp.value=bnt.value="";draw();pick=null;};}
+function stTag(s){return `<span class="tag ${s}">${t(s)}</span>`}
+function rows(list,remind){return list.length?`<table><tr><th>${t("time")}</th><th>${t("name")}</th><th>${t("doctor")}</th><th>${t("service")}</th><th>${t("status")}</th><th></th></tr>`+list.map(a=>`<tr><td>${a.date==todayS()?"":a.date+" "}${a.time}</td><td>${esc(a.name)}<br><small>${esc(a.phone)}</small></td><td>${esc(doc(a.doctor).name)}</td><td>${esc(svc(a.service).name)}</td><td>${stTag(a.status)}</td><td>${remind?`<a class="wa" target="_blank" href="${wa(a.phone,t("msg")(a.name,a.date,a.time,C.name))}">${t("remind")}</a>`:["arrived","done","noshow","cancelled"].map(s=>`<button class="btn" style="padding:3px 7px;font-size:12px" onclick="setS('${a.id}','${s}')">${t(s=="cancelled"?"cancel":s)}</button>`).join(" ")}</td></tr>`).join("")+"</table>":`<small>${t("none")}</small>`}
+window.setS=(id,s)=>{db.appts.find(a=>a.id==id).status=s;save();render()};
+function todayV(){const tm=iso(new Date(Date.now()+864e5));const by=(a,b)=>a.time.localeCompare(b.time);
+ return `<div class="card"><h2>${t("today_appts")} (${todayS()})</h2>${rows(db.appts.filter(a=>a.date==todayS()).sort(by),false)}</div><div class="card"><h2>${t("tomorrow")} (${tm})</h2>${rows(db.appts.filter(a=>a.date==tm&&a.status=="booked").sort(by),true)}</div>`;}
+function patientsV(){const m={};db.appts.forEach(a=>{const k=a.phone.replace(/\D/g,"");(m[k]=m[k]||{name:a.name,phone:a.phone,v:[]}).v.push(a)});
+ const L=Object.values(m).sort((a,b)=>b.v.length-a.v.length);
+ return `<div class="card"><h2>${t("patients")} (${L.length})</h2>`+(L.length?`<table><tr><th>${t("name")}</th><th>${t("phone")}</th><th>${t("visits")}</th><th>${t("kpi_n")}</th><th>${t("last")}</th></tr>`+L.map(p=>{const d=p.v.filter(x=>x.status=="done").map(x=>x.date).sort().pop()||"-";return `<tr><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${p.v.filter(x=>x.status=="done").length}</td><td>${p.v.filter(x=>x.status=="noshow").length}</td><td>${d}</td></tr>`}).join("")+"</table>":`<small>${t("none")}</small>`)+"</div>";}
+function reportV(){const from=iso(new Date(Date.now()-30*864e5)),L=db.appts.filter(a=>a.date>=from&&a.date<=todayS());
+ const dn=L.filter(a=>a.status=="done"),ns=L.filter(a=>a.status=="noshow"),rev=dn.reduce((s,a)=>s+svc(a.service).price,0);
+ const closed=dn.length+ns.length,rate=closed?Math.round(100*ns.length/closed):0;const by={};dn.forEach(a=>by[a.service]=(by[a.service]||0)+svc(a.service).price);
+ return `<div class="card"><h2>${t("report")} · ${t("range")}</h2><div class="kpi"><div><small>${t("kpi_b")}</small><b>${L.length}</b></div><div><small>${t("kpi_d")}</small><b>${dn.length}</b></div><div><small>${t("kpi_n")}</small><b>${ns.length}</b></div><div><small>${t("noshowrate")}</small><b>${rate}%</b></div><div><small>${t("kpi_r")}</small><b>${rev} ${C.currency}</b></div></div></div>
+ <div class="card"><h2>${t("top")}</h2>`+(Object.keys(by).length?"<table>"+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(svc(k).name)}</td><td>${v} ${C.currency}</td></tr>`).join("")+"</table>":`<small>${t("none")}</small>`)+"</div>";}
+function setupV(){return `<div class="card"><h2>${t("setup")}</h2><p><button class="btn" style="background:var(--b);color:#fff" onclick="csv()">${t("export")}</button> <button class="btn" style="background:var(--b);color:#fff" onclick="bk()">${t("backup")}</button> <label class="btn" style="display:inline-block;background:var(--b);color:#fff">${t("restore")}<input type="file" hidden onchange="rs(this)"></label></p><p><button class="btn" style="background:#ddd" onclick="demo()">${t("demo")}</button> <button class="btn" style="background:#f5c6c2;color:#600" onclick="if(confirm(t('sure'))){db={appts:[],demo:false};save();render()}">${t("clear")}</button></p><small>Data stays in this browser on this computer. Download a backup weekly.</small></div>`}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+window.csv=()=>dl("appointments.csv","\ufeffdate,time,name,phone,doctor,service,price,status,notes\n"+db.appts.map(a=>[a.date,a.time,a.name,a.phone,doc(a.doctor).name,svc(a.service).name,svc(a.service).price,a.status,a.notes].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");
+window.bk=()=>dl("clinicdesk-backup.json",JSON.stringify(db),"application/json");
+window.rs=i=>{const r=new FileReader();r.onload=()=>{db=JSON.parse(r.result);save();render()};r.readAsText(i.files[0])};
+window.demo=()=>{const N=["Demo Patient A","Demo Patient B","Demo Patient C","Demo Patient D","Demo Patient E","Demo Patient F","Demo Patient G","Demo Patient H"];db={demo:true,appts:[]};let n=0;
+ for(let d=-20;d<=2;d++){const dt=new Date(Date.now()+d*864e5);if(C.days_off.includes(dt.getDay()))continue;
+  for(let k=0;k<5;k++){const s=slots(iso(dt),C.doctors[k%C.doctors.length].id);if(!s)continue;const st=d<0?(n%7==3?"noshow":"done"):(d==0?(k<2?"done":"booked"):"booked");
+   db.appts.push({id:"demo"+(n++),name:N[(n+k)%N.length],phone:"0100000"+String(1000+(n+k)%8),doctor:C.doctors[k%C.doctors.length].id,service:C.services[(n+k)%C.services.length].id,date:iso(dt),time:s[(k*3+d+40)%s.length].s,notes:"",status:st});}}
+ save();view="report";render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+document.getElementById("lang").onclick=()=>{lang=lang=="en"?"ar":"en";localStorage.cd_lang=lang;render()};
+const q=new URLSearchParams(location.search);if(q.get('demo')){demo();view=q.get('view')||'report';if(q.get('lang'))lang=q.get('lang')}
+render();
+</script></body></html>
