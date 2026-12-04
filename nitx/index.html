@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nitx Ads: campaign estimator (demo)</title>
+<style>
+:root{--bg:#07090f;--card:#10141f;--line:#222a3c;--txt:#eef1f8;--mut:#98a2b8;--acc:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 400px at 70% -10%,#0e4a6b66,transparent),var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+.tag{display:inline-block;font-size:12px;color:#fde68a;background:#78350f55;border:1px solid #92400e;padding:3px 10px;border-radius:99px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:14px 0 8px}p.lead{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}label:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{cursor:pointer;margin:0!important}.chip input{position:absolute;opacity:0}
+.chip span{display:block;padding:9px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;min-height:40px}
+.chip input:checked+span{border-color:var(--acc);background:#22d3ee1a;color:#fff}.chip input:focus-visible+span{outline:2px solid var(--acc)}
+select,input[type=range],input[type=text],input[type=email],input[type=tel]{width:100%}
+select,input[type=text],input[type=email],input[type=tel]{background:#0b0f18;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px}
+input[type=range]{accent-color:var(--acc)}.big{font-size:30px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row b{font-variant-numeric:tabular-nums}
+button{width:100%;margin-top:16px;background:var(--acc);color:#04222b;border:0;border-radius:12px;font-weight:700;font-size:16px;padding:14px;cursor:pointer;min-height:48px}
+small{color:var(--mut);display:block;margin-top:10px;font-size:12px}pre{white-space:pre-wrap;background:#0b0f18;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;margin:12px 0 0}
+#sent{display:none}
+</style></head><body><main>
+<span class="tag">Demo: placeholder rates, not Nitx pricing</span>
+<h1>See your campaign reach before you talk to sales</h1>
+<p class="lead">Pick channels, cities and a budget. Get an estimate in seconds. Send it to Nitx with one tap, already filled in.</p>
+<div class="grid">
+<section class="card" aria-label="Campaign inputs">
+<label>Channels</label>
+<div class="chips" id="ch">
+<label class="chip"><input type="checkbox" value="screens" checked><span>Indoor screens</span></label>
+<label class="chip"><input type="checkbox" value="ctv"><span>Smart TV</span></label>
+<label class="chip"><input type="checkbox" value="apps" checked><span>Mobile apps</span></label>
+<label class="chip"><input type="checkbox" value="kiosk"><span>Kiosks</span></label>
+</div>
+<label for="city">City</label>
+<select id="city"><option value="riyadh">Riyadh</option><option value="jeddah">Jeddah</option><option value="dammam">Dammam / Khobar</option><option value="all">All Saudi Arabia</option></select>
+<label for="bud">Budget: <b id="budv"></b></label>
+<input id="bud" type="range" min="10000" max="500000" step="5000" value="60000">
+<label for="days">Duration: <b id="dv"></b></label>
+<input id="days" type="range" min="7" max="90" step="1" value="30">
+</section>
+<section class="card" aria-live="polite">
+<div style="color:var(--mut);font-size:13px">Estimated impressions</div><div class="big" id="imp"></div>
+<div class="row"><span>Effective CPM</span><b id="cpm"></b></div>
+<div class="row"><span>Budget split</span><b id="split" style="text-align:right"></b></div>
+<div class="row"><span>Per day</span><b id="pd"></b></div>
+<form id="f"><label for="n">Name</label><input id="n" type="text" required autocomplete="name"><label for="e">Work email</label><input id="e" type="email" required autocomplete="email"><label for="m">Mobile</label><input id="m" type="tel" autocomplete="tel">
+<button type="submit">Send this plan to Nitx</button></form>
+<div id="sent"><pre id="out"></pre><small>Demo only: nothing was sent. In production this fills the same lead form (Last Name, Email, Mobile, Description) with the plan in Description.</small></div>
+<small>Rates in this demo (SAR per 1,000 views): screens 18, Smart TV 32, apps 14, kiosks 22. City multiplier: Riyadh 1.0, Jeddah 1.0, Dammam 0.9, all KSA 1.1. Made up for illustration.</small>
+</section></div></main>
+<script>
+const R={screens:18,ctv:32,apps:14,kiosk:22},M={riyadh:1,jeddah:1,dammam:.9,all:1.1},N={screens:'Indoor screens',ctv:'Smart TV',apps:'Mobile apps',kiosk:'Kiosks'};
+const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('en-US');
+function calc(){const ch=[...document.querySelectorAll('#ch input:checked')].map(i=>i.value);const b=+$('bud').value,d=+$('days').value,c=M[$('city').value];
+$('budv').textContent='SAR '+fmt(b);$('dv').textContent=d+' days';
+if(!ch.length){$('imp').textContent='Pick a channel';$('cpm').textContent='-';$('split').textContent='-';$('pd').textContent='-';return null}
+const each=b/ch.length;let imp=0,cp=0;ch.forEach(k=>{const rate=R[k]*c;imp+=each/rate*1000});
+$('imp').textContent='~'+fmt(imp);$('cpm').textContent='SAR '+(b/imp*1000).toFixed(1);$('split').innerHTML=ch.map(k=>N[k]+' '+Math.round(100/ch.length)+'%').join('<br>');$('pd').textContent='SAR '+fmt(b/d);
+return {ch,b,d,imp,city:$('city').selectedOptions[0].text}}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+$('f').addEventListener('submit',ev=>{ev.preventDefault();const p=calc();if(!p)return;
+$('out').textContent=`Last Name: ${$('n').value}\nEmail: ${$('e').value}\nMobile: ${$('m').value}\nDescription: Plan from estimator. Channels: ${p.ch.map(k=>N[k]).join(', ')}. City: ${p.city}. Budget: SAR ${fmt(p.b)} over ${p.d} days. Est. impressions ~${fmt(p.imp)}.`;
+$('sent').style.display='block';});
+</script></body></html>
