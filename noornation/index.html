@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NoorNation: LifeBox request (demo)</title>
+<style>
+:root{--blue:#2f95d6;--ink:#1c2733;--mut:#5b6b7a;--line:#d6e2ec;--yel:#f2c92a}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f5f8fb;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:26px 18px 60px}
+.tag{display:inline-block;font-size:12px;background:#fff7d6;border:1px solid #e8cf62;padding:3px 10px;border-radius:99px}
+h1{font-size:clamp(26px,5vw,38px);margin:12px 0 6px;line-height:1.15}.lead{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;border:2px solid #8cc6ec;border-radius:10px;font-size:16px;background:#fff;color:var(--ink);min-height:46px}
+input:focus,select:focus{outline:3px solid #2f95d655}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;font-weight:500}.seg input{position:absolute;opacity:0;width:1px}
+.seg span{display:block;padding:10px 14px;border:2px solid var(--line);border-radius:10px;min-height:44px}.seg input:checked+span{border-color:var(--blue);background:#e8f4fc;font-weight:700}.seg input:focus-visible+span{outline:3px solid #2f95d655}
+button{width:100%;margin-top:18px;background:var(--blue);color:#fff;border:0;border-radius:12px;font-weight:700;font-size:16px;padding:14px;min-height:50px;cursor:pointer}
+.sum h2{margin:0 0 4px;font-size:18px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-of-type{border:0}.row span{color:var(--mut)}.row b{text-align:right}
+.note{font-size:12px;color:var(--mut);margin-top:12px}#done{display:none;margin-top:14px;background:#effaf1;border:1px solid #9bd5a6;border-radius:10px;padding:12px;font-size:14px}
+</style></head><body><main>
+<span class="tag">Demo: not connected to NoorNation's systems</span>
+<h1>Get a LifeBox quote that is ready to price</h1>
+<p class="lead">Five quick questions about your farm. The engineering team gets what it needs on the first message, so there is no back and forth.</p>
+<div class="grid"><form class="card" id="f" novalidate>
+<div class="two"><div><label for="name">Name</label><input id="name" autocomplete="name" required></div><div><label for="mob">Mobile (WhatsApp)</label><input id="mob" type="tel" autocomplete="tel" required></div></div>
+<label for="loc">Location (governorate or country)</label><input id="loc" placeholder="e.g. Minya, Egypt" required>
+<label for="acres">Land to irrigate (acres)</label><input id="acres" type="number" min="1" inputmode="numeric" placeholder="e.g. 20" required>
+<label>Water source</label><div class="seg" id="src"><label><input type="radio" name="src" value="Well" checked><span>Well</span></label><label><input type="radio" name="src" value="Canal"><span>Canal</span></label><label><input type="radio" name="src" value="Brackish / needs desalination"><span>Brackish</span></label><label><input type="radio" name="src" value="Not sure"><span>Not sure</span></label></div>
+<label for="depth">Approx. well depth or lift (metres)</label><input id="depth" type="number" min="0" inputmode="numeric" placeholder="e.g. 60">
+<label>What powers the pump today?</label><div class="seg" id="pw"><label><input type="radio" name="pw" value="Diesel" checked><span>Diesel</span></label><label><input type="radio" name="pw" value="Grid"><span>Grid</span></label><label><input type="radio" name="pw" value="Nothing yet"><span>Nothing yet</span></label></div>
+<button type="submit">Request my quote</button>
+<div id="done" role="status"></div></form>
+<aside class="card sum" aria-live="polite"><h2>What the team receives</h2><p class="note" style="margin:0 0 8px">Updates as you type.</p>
+<div class="row"><span>Name</span><b id="s1">-</b></div><div class="row"><span>Location</span><b id="s2">-</b></div><div class="row"><span>Land</span><b id="s3">-</b></div><div class="row"><span>Water</span><b id="s4">-</b></div><div class="row"><span>Lift</span><b id="s5">-</b></div><div class="row"><span>Pump power</span><b id="s6">-</b></div>
+<p class="note">Reply in Arabic or English on WhatsApp. This demo sends nothing.</p></aside></div></main>
+<script>
+const $=i=>document.getElementById(i),v=n=>document.querySelector(`input[name=${n}]:checked`).value;
+function up(){$('s1').textContent=$('name').value||'-';$('s2').textContent=$('loc').value||'-';$('s3').textContent=$('acres').value?$('acres').value+' acres':'-';$('s4').textContent=v('src');$('s5').textContent=$('depth').value?$('depth').value+' m':'-';$('s6').textContent=v('pw')}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',up));up();
+$('f').addEventListener('submit',e=>{e.preventDefault();const m=[...document.querySelectorAll('[required]')].filter(i=>!i.value);if(m.length){m[0].focus();$('done').style.display='block';$('done').style.background='#fff4f2';$('done').style.borderColor='#e9a79c';$('done').textContent='Please fill: '+m.map(i=>i.previousElementSibling.textContent).join(', ');return}
+$('done').style.cssText='display:block';$('done').textContent='Demo: request ready. In production this goes to the team with the summary on the right, and the customer gets a WhatsApp confirmation.'});
+</script></body></html>
