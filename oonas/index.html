@@ -123,9 +123,10 @@ button:active{background:var(--sea)}
   <div class="fixes">
     <b>What this demo changes</b>
     <ul>
-      <li>The contact block above uses the details your own site already links to. The contact page header today shows another company's: <span class="wrong">sales@mds.healthcare</span>, <span class="wrong">+2 01111127217</span> and <span class="wrong">6 Ahmed Fakhry St, Nasr City</span>.</li>
-      <li>The form asks for course, date, divers and level, so a request arrives ready to quote instead of a free-text message.</li>
-      <li>No prices are shown here, because your site lists them on its own Prices page.</li>
+      <li>Your Booking page says "Choose the course you would love to take and fill the below booking form" for courses and for packages. There is no form on that page, and the Booking button is in the header of every page on the site.</li>
+      <li>The only route today is the contact form (name, phone, email, message) or a mailto link, so a request arrives without the course, the dates, the number of divers or the certification level.</li>
+      <li>This page asks for those, and sends them to info@oonasdiveclub.com. Nothing is sent from here: it opens the visitor's email app with the request filled in.</li>
+      <li>Small cleanup: the contact page markup still carries a hidden block from another site (sales@mds.healthcare, a Nasr City address). It is hidden at every screen size, so no visitor sees it, but it is worth deleting.</li>
     </ul>
   </div>
 </main>
