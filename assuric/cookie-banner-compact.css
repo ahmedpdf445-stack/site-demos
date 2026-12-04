@@ -1,0 +1,7 @@
+/* Assuric: compact cookie banner on phones. Same text, same three choices. 290px -> 153px tall at 390px wide. */
+@media (max-width: 480px){
+  [class*="z-[999999]"][class*="fixed"]{padding:10px 12px;gap:8px;bottom:76px}
+  [class*="z-[999999]"][class*="fixed"] > p{font-size:11px;line-height:1.35;text-align:left}
+  [class*="z-[999999]"][class*="fixed"] > div{display:flex;flex-direction:row;gap:6px;width:100%}
+  [class*="z-[999999]"][class*="fixed"] > div > *{flex:1;height:34px;min-height:0;padding:6px 4px;font-size:12px}
+}
