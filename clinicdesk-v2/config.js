@@ -8,7 +8,7 @@ window.CLINIC_CONFIG = {
   specialty: "dental",         // dental | internal | derma | physio | pediatrics | general
   slot_minutes: 20,
   open: "10:00", close: "20:00",
-  days_off: [5],               // 0=Sun ... 5=Fri
+  days_off: [],                // demo is open every day; real clinics list closed days, 0=Sun ... 5=Fri
   currency: "EGP",
   doctors: [ { id: "d1", name: "Dr. Example One" }, { id: "d2", name: "Dr. Example Two" } ],
   services: [
