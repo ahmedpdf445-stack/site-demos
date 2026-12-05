@@ -54,7 +54,7 @@ small.n{color:#647572;font-size:12.5px;display:block;margin-top:6px}
 <script>
 /* ---------- text ---------- */
 const T={
-en:{plans:"Plans",sched:"Schedule",chat:"Assistant",owner:"Owner",
+en:{plans:"Plans",sched:"Schedule",chat:"Assistant",owner:"Owner",upcoming:"Next classes",
  demo:"<b>UNOFFICIAL DEMO</b> — a made-up gym, for showing how the system works. Nothing here is a real membership or a real booking, and no money is ever charged. Do not enter real personal details.",
  per_month:"EGP / month",per_visit:"EGP / visit",join:"Join (demo)",joined:"Reserved in this demo ✓",
  today:"Today",full:"Full",spots_left:"spots left",reserve:"Reserve",reserved:"Reserved ✓",full_cls:"Full",
@@ -75,7 +75,7 @@ en:{plans:"Plans",sched:"Schedule",chat:"Assistant",owner:"Owner",
  coach:"Coach",capacity:"Capacity",spots:"spots",
  honesty:"This demo records nothing on a server and sends nothing to anyone. The real version connects to the gym's WhatsApp number.",
  book_btn:"Book a visit (demo)"},
-ar:{plans:"الاشتراكات",sched:"الجدول",chat:"المساعد",owner:"صفحة المالك",
+ar:{plans:"الاشتراكات",sched:"الجدول",chat:"المساعد",owner:"صفحة المالك",upcoming:"الحصص الجاية",
  demo:"<b>نموذج تجريبي غير رسمي</b> — جيم وهمي لشرح طريقة عمل النظام. لا يوجد اشتراك حقيقي ولا حجز حقيقي، ولا يتم خصم أي مبلغ. لا تكتب بياناتك الشخصية الحقيقية.",
  per_month:"جنيه / شهر",per_visit:"جنيه / حصة",join:"اشترك (تجريبي)",joined:"تم الحجز في النموذج ✓",
  today:"النهاردة",full:"مكتمل",spots_left:"أماكن متاحة",reserve:"احجز",reserved:"محجوز ✓",full_cls:"مكتمل",
@@ -165,7 +165,7 @@ function plansV(){
  const next=nextClasses();
  return `<div class="card"><h2>${t("plans")}</h2><div class="grid">${cards}</div>
   <small class="n">${t("demo_booking")}</small></div>
-  <div class="card"><h2>${t("today")}</h2>${next.length?next.map(c=>clsRow(c)).join(""):`<small class="n">${t("no_cls")}</small>`}</div>
+  <div class="card"><h2>${t("upcoming")}</h2>${next.length?next.map(c=>clsRow(c,true)).join(""):`<small class="n">${t("no_cls")}</small>`}</div>
   <div class="card"><p class="note" style="margin:0">${t("honesty")}</p></div>`;
 }
 window.joinPlan=id=>{
@@ -174,14 +174,30 @@ window.joinPlan=id=>{
  alert(t("demo_booking"));render();
 };
 function nextClasses(){
- const d=new Date().getDay();
- return C.classes.filter(c=>c.d==d).sort((a,b)=>a.t.localeCompare(b.t)).slice(0,4);
+ const now=new Date(),d=now.getDay(),mins=now.getHours()*60+now.getMinutes();
+ const out=[];
+ for(let i=0;i<8&&out.length<5;i++){
+  const day=(d+i)%7;
+  const list=C.classes.filter(c=>c.d==day).sort((a,b)=>a.t.localeCompare(b.t));
+  for(const c of list){
+   const [h,m]=c.t.split(":").map(Number);
+   if(i===0&&h*60+m<mins)continue;
+   out.push(Object.assign({},c,{off:i}));
+   if(out.length>=5)break;
+  }
+ }
+ return out;
 }
-function clsRow(c){
+function dayLabel(off){
+ if(off===0)return t("today");
+ const dt=new Date(Date.now()+off*864e5);
+ return dt.toLocaleDateString(lang=="ar"?"ar-EG":"en-GB",{weekday:"short"})+" "+dt.getDate();
+}
+function clsRow(c,withDay){
  const taken=db.res.filter(r=>r.type=="cls"&&r.id==c.id).length;
  const left=Math.max(0,c.cap-taken);
  const mine=db.res.some(r=>r.type=="cls"&&r.id==c.id);
- return `<div class="cls"><span class="t">${c.t}</span><span class="n">${esc(L(c.name))}<small>${t("coach")}: ${esc(c.coach)}</small></span>
+ return `<div class="cls"><span class="t">${c.t}${withDay?`<small style="display:block;font-weight:500;color:#647572;font-size:11.5px">${dayLabel(c.off||0)}</small>`:""}</span><span class="n">${esc(L(c.name))}<small>${t("coach")}: ${esc(c.coach)}</small></span>
   <span class="spots">${left?left+" "+t("spots_left"):t("full")}</span>
   <button class="btn s ${left||mine?"p":""}" ${(!left&&!mine)||mine?"disabled":""} onclick="reserve('${c.id}')">${mine?t("reserved"):left?t("reserve"):t("full_cls")}</button></div>`;
 }
