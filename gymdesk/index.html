@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GymDesk demo</title>
+<style>
+:root{--b:#0f766e;--b2:#115e59;--g:#eef4f3;--ok:#15803d;--bad:#b3261e;--acc:#f59e0b;--ink:#12211f}
+*{box-sizing:border-box}
+body{font:15px system-ui,Tahoma,Arial;margin:0;background:var(--g);color:var(--ink)}
+#demobar{position:sticky;top:0;z-index:50;background:#fff3cd;color:#5a3d00;padding:7px 12px;font-size:12.5px;text-align:center;border-bottom:1px solid #e6cf8a;line-height:1.35}
+#demobar b{color:#8a1c1c}
+header{background:var(--b);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;flex:1;min-width:150px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.btn{background:#fff;color:var(--b);border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit;font-weight:600}
+nav button.on{background:var(--acc);color:#2b2000}
+.btn.p{background:var(--b);color:#fff}.btn.s{padding:4px 9px;font-size:12.5px}.btn.ghost{background:#fff;border:1px solid var(--b)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:980px;margin:14px auto;padding:0 12px 40px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 10px;font-size:17px}h3{margin:14px 0 6px;font-size:14px;color:var(--b2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.plan{border:1px solid #d7e2e0;border-radius:10px;padding:13px;background:#fbfdfd;display:flex;flex-direction:column}
+.plan h3{margin:0 0 4px;color:var(--b2);font-size:15px}
+.price{font-size:24px;font-weight:700;color:var(--b)}
+.price small{font-size:12px;font-weight:500;color:#5b6b69}
+.plan ul{margin:8px 0 12px;padding-inline-start:18px;font-size:13.5px;color:#3d4f4d}
+.plan .btn{margin-top:auto;text-align:center}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.day{flex:0 0 auto;border:1px solid #cfe0de;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;text-align:center;min-width:62px;font-size:12.5px;line-height:1.3}
+.day.on{background:var(--b);color:#fff;border-color:var(--b)}
+.cls{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e6eeec;padding:9px 0}
+.cls:last-child{border-bottom:0}
+.cls .t{font-weight:700;min-width:52px;color:var(--b2)}
+.cls .n{flex:1}.cls .n small{display:block;color:#647572;font-size:12.5px}
+.spots{font-size:12px;color:#647572;min-width:64px;text-align:end}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px;margin-bottom:10px}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.msg.u{align-self:flex-start;background:#e3f0ee;border-end-start-radius:3px}
+.msg.a{align-self:flex-end;background:var(--b);color:#fff;border-end-end-radius:3px}
+.msg.s{align-self:center;background:#fff3cd;color:#5a3d00;font-size:12px;max-width:100%}
+.inrow{display:flex;gap:8px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #c8d5d3;border-radius:8px;font:inherit;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid #bcd3d0;background:#fff;border-radius:20px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--b2)}
+label{display:block;margin:9px 0 3px;font-size:13px;color:#4a5c59}
+table{width:100%;border-collapse:collapse}th,td{padding:7px;border-bottom:1px solid #e6eeec;text-align:start;font-size:13.5px}
+small.n{color:#647572;font-size:12.5px;display:block;margin-top:6px}
+.note{background:#e8f1fb;border-inline-start:4px solid var(--b);padding:9px 12px;font-size:13px;margin:0 0 12px;border-radius:5px}
+.pill{display:inline-block;background:#d9eeea;color:var(--b2);border-radius:20px;padding:2px 9px;font-size:12px}
+@media print{#demobar,header,nav{display:none}}
+</style></head><body>
+<div id="demobar"></div>
+<header><h1 id="title"></h1><nav id="nav"></nav><button class="btn" id="lang">AR / EN</button></header>
+<main id="main"></main>
+<script>
+/* ---------- text ---------- */
+const T={
+en:{plans:"Plans",sched:"Schedule",chat:"Assistant",owner:"Owner",
+ demo:"<b>UNOFFICIAL DEMO</b> — a made-up gym, for showing how the system works. Nothing here is a real membership or a real booking, and no money is ever charged. Do not enter real personal details.",
+ per_month:"EGP / month",per_visit:"EGP / visit",join:"Join (demo)",joined:"Reserved in this demo ✓",
+ today:"Today",full:"Full",spots_left:"spots left",reserve:"Reserve",reserved:"Reserved ✓",full_cls:"Full",
+ close:"Closed",no_cls:"No classes this day.",
+ demo_booking:"Demo only. This is not a real booking and nobody will contact you.",
+ ask_ph:"Ask about prices, hours, classes, freezing…",send:"Send",
+ demo_ai:"Demo assistant. The answers come from the knowledge list below, which the owner edits. It is not a live AI service.",
+ owner_title:"Owner page",gym_name:"Gym name",phone:"Phone",hours:"Opening hours",plan_prices:"Plan prices",
+ save:"Save",saved:"Saved",bookings:"Demo reservations",none_yet:"Nothing yet",
+ reset:"Reset demo data",reset_q:"Clear everything and start again?",
+ local:"Everything stays in this browser. This page has no server and no database.",
+ kb_title:"Knowledge list (what the assistant answers from)",kb_q:"Question or topic",kb_a:"Answer",add:"Add",del:"Delete",
+ update:"#update",update_hint:"Type #update to change a price, the way an owner would from their phone.",
+ upd_title:"Update a plan price",pick_plan:"Plan",new_price:"New price (EGP)",apply:"Apply",cancel:"Cancel",
+ upd_done:"Done. The price is now",now:"now",
+ esc:"I don't have that answer. Let me pass you to a person: ",
+ hello:"Hi. Ask me about membership prices, opening hours, classes, or freezing a membership.",
+ coach:"Coach",capacity:"Capacity",spots:"spots",
+ honesty:"This demo records nothing on a server and sends nothing to anyone. The real version connects to the gym's WhatsApp number.",
+ book_btn:"Book a visit (demo)"},
+ar:{plans:"الاشتراكات",sched:"الجدول",chat:"المساعد",owner:"صفحة المالك",
+ demo:"<b>نموذج تجريبي غير رسمي</b> — جيم وهمي لشرح طريقة عمل النظام. لا يوجد اشتراك حقيقي ولا حجز حقيقي، ولا يتم خصم أي مبلغ. لا تكتب بياناتك الشخصية الحقيقية.",
+ per_month:"جنيه / شهر",per_visit:"جنيه / حصة",join:"اشترك (تجريبي)",joined:"تم الحجز في النموذج ✓",
+ today:"النهاردة",full:"مكتمل",spots_left:"أماكن متاحة",reserve:"احجز",reserved:"محجوز ✓",full_cls:"مكتمل",
+ close:"مغلق",no_cls:"مفيش حصص اليوم ده.",
+ demo_booking:"نموذج تجريبي فقط. ده مش حجز حقيقي ومحدش هيتواصل معاك.",
+ ask_ph:"اسأل عن الأسعار، المواعيد، الحصص، تجميد الاشتراك…",send:"إرسال",
+ demo_ai:"مساعد تجريبي. الإجابات بتيجي من قائمة المعرفة اللي تحت، والمالك هو اللي بيعدّلها. مش خدمة ذكاء اصطناعي حقيقية.",
+ owner_title:"صفحة المالك",gym_name:"اسم الجيم",phone:"الموبايل",hours:"مواعيد العمل",plan_prices:"أسعار الاشتراكات",
+ save:"حفظ",saved:"تم الحفظ",bookings:"حجوزات النموذج",none_yet:"لا يوجد",
+ reset:"مسح بيانات النموذج",reset_q:"أمسح كل حاجة وأبدأ من جديد؟",
+ local:"كل حاجة محفوظة في المتصفح ده. الصفحة ملهاش سيرفر ولا قاعدة بيانات.",
+ kb_title:"قائمة المعرفة (المساعد بيجاوب منها)",kb_q:"السؤال أو الموضوع",kb_a:"الإجابة",add:"إضافة",del:"حذف",
+ update:"#تحديث",update_hint:"اكتب #تحديث لتغيير سعر، زي ما المالك بيعمل من موبايله.",
+ upd_title:"تعديل سعر اشتراك",pick_plan:"الاشتراك",new_price:"السعر الجديد (جنيه)",apply:"تنفيذ",cancel:"إلغاء",
+ upd_done:"تم. السعر بقى",now:"دلوقتي",
+ esc:"ماعنديش إجابة للسؤال ده. هحوّلك لشخص: ",
+ hello:"أهلاً. اسألني عن أسعار الاشتراكات، مواعيد العمل، الحصص، أو تجميد الاشتراك.",
+ coach:"الكوتش",capacity:"السعة",spots:"أماكن",
+ honesty:"النموذج ده مبيحفظش حاجة على سيرفر ومبيبعتش حاجة لحد. النسخة الحقيقية بتتوصل برقم واتساب الجيم.",
+ book_btn:"احجز زيارة (تجريبي)"}};
+
+/* ---------- config ---------- */
+const C={
+ name:{en:"Nile Strength (demo gym)",ar:"نايل سترينج (جيم تجريبي)"},
+ phone:"+20 10 0000 0000",country:"20",
+ hours:{en:"Sat–Thu 7:00–23:00, Fri 12:00–22:00",ar:"السبت–الخميس ٧:٠٠–٢٣:٠٠، الجمعة ١٢:٠٠–٢٢:٠٠"},
+ currency:{en:"EGP",ar:"جنيه"},
+ plans:[
+  {id:"p1",name:{en:"Monthly",ar:"شهري"},price:900,per:"month",feat:{en:["Full gym access","Locker","Free assessment"],ar:["دخول كامل للجيم","دولاب","تقييم مجاني"]}},
+  {id:"p2",name:{en:"3 months",ar:"٣ شهور"},price:2400,per:"month",feat:{en:["Full access","2 classes a week","Freeze up to 2 weeks"],ar:["دخول كامل","حصتين في الأسبوع","تجميد أسبوعين"]}},
+  {id:"p3",name:{en:"Class pack",ar:"باكيت حصص"},price:600,per:"visit",feat:{en:["10 group classes","Any coach","Valid 2 months"],ar:["١٠ حصص جماعية","أي كوتش","صالحة شهرين"]}}
+ ],
+ classes:[
+  {id:"c1",d:0,t:"07:30",name:{en:"Morning strength",ar:"قوة صباحي"},coach:"Hossam",cap:14},
+  {id:"c2",d:0,t:"19:00",name:{en:"HIIT",ar:"هاي إنتنسيتي"},coach:"Mariam",cap:18},
+  {id:"c3",d:1,t:"18:00",name:{en:"Boxing basics",ar:"بوكس للمبتدئين"},coach:"Karim",cap:12},
+  {id:"c4",d:2,t:"07:30",name:{en:"Morning strength",ar:"قوة صباحي"},coach:"Hossam",cap:14},
+  {id:"c5",d:2,t:"20:00",name:{en:"Yoga & mobility",ar:"يوجا ومرونة"},coach:"Nour",cap:16},
+  {id:"c6",d:3,t:"19:00",name:{en:"HIIT",ar:"هاي إنتنسيتي"},coach:"Mariam",cap:18},
+  {id:"c7",d:4,t:"18:30",name:{en:"Core & abs",ar:"بطن وكور"},coach:"Karim",cap:15},
+  {id:"c8",d:5,t:"11:00",name:{en:"Weekend circuit",ar:"دايرة الويك إند"},coach:"Nour",cap:20},
+  {id:"c9",d:6,t:"19:00",name:{en:"Open gym",ar:"جيم مفتوح"},coach:"Hossam",cap:30}
+ ],
+ kb:[
+  {q:{en:"price monthly membership cost",ar:"سعر شهري اشتراك كام"},a:{en:"The monthly plan is 900 EGP. Three months is 2,400 EGP, and a 10-class pack is 600 EGP.",ar:"الشهري ٩٠٠ جنيه. الـ٣ شهور ٢٤٠٠ جنيه، وباكيت الـ١٠ حصص ٦٠٠ جنيه."}},
+  {q:{en:"hours open time",ar:"مواعيد فتح ساعات"},a:{en:"We are open Saturday to Thursday 7:00–23:00, and Friday 12:00–22:00.",ar:"مفتوحين السبت للخميس ٧:٠٠–٢٣:٠٠، والجمعة ١٢:٠٠–٢٢:٠٠."}},
+  {q:{en:"freeze pause stop membership",ar:"تجميد ايقاف اشتراك"},a:{en:"The 3-month plan can be frozen for up to 2 weeks. The monthly plan cannot be frozen.",ar:"اشتراك الـ٣ شهور ينفع يتجمّد أسبوعين. الشهري مينفعش يتجمّد."}},
+  {q:{en:"classes schedule times",ar:"حصص جدول مواعيد"},a:{en:"Group classes run every day. Open the Schedule tab to see today's classes and free spots.",ar:"الحصص كل يوم. افتح تاب الجدول تشوف حصص النهاردة والأماكن المتاحة."}},
+  {q:{en:"location address where",ar:"مكان عنوان فين"},a:{en:"We are in Maadi, Cairo. Send a message and we will send the exact pin.",ar:"إحنا في المعادي، القاهرة. ابعتلنا وهنبعتلك اللوكيشن بالظبط."}},
+  {q:{en:"trial free first day",ar:"تجربة مجاني أول يوم"},a:{en:"The first visit is free, with a short assessment from a coach.",ar:"أول زيارة مجانية، ومعاها تقييم سريع من كوتش."}},
+  {q:{en:"personal trainer coaching 1:1",ar:"مدرب شخصي كوتش"},a:{en:"One-to-one sessions are 250 EGP an hour with any coach on the team.",ar:"الحصة الفردية ٢٥٠ جنيه في الساعة مع أي كوتش في الفريق."}}
+ ]
+};
+
+/* ---------- state ---------- */
+const KEY="gymdesk_v1";
+let db=JSON.parse(localStorage.getItem(KEY)||'{"res":[],"plans":{},"lang":null,"msgs":[]}');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+let lang=db.lang||"en",view="plans",arg=null,day=null;
+const t=k=>T[lang][k];
+const L=o=>o&&(o[lang]!==undefined?o[lang]:o.en);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const price=p=>db.plans[p.id]!==undefined?db.plans[p.id]:p.price;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function go(v,a){view=v;arg=a||null;render();window.scrollTo(0,0)}
+
+/* ---------- render ---------- */
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+ document.getElementById("demobar").innerHTML=t("demo");
+ document.getElementById("title").textContent=L(C.name);
+ const nav=document.getElementById("nav");
+ nav.innerHTML=["plans","sched","chat","owner"].map(v=>`<button class="${view==v?"on":""}" onclick="go('${v}')">${t(v)}</button>`).join("");
+ document.getElementById("main").innerHTML=({plans:plansV,sched:schedV,chat:chatV,owner:ownerV})[view]();
+ if(view=="sched")wireSched(); if(view=="chat")wireChat(); if(view=="owner")wireOwner();
+}
+window.go=go;
+
+/* ---------- plans ---------- */
+function plansV(){
+ const cards=C.plans.map(p=>{
+  const done=db.res.some(r=>r.type=="plan"&&r.id==p.id);
+  return `<div class="plan"><h3>${esc(L(p.name))}</h3>
+   <div class="price">${price(p)} <small>${p.per=="month"?t("per_month"):t("per_visit")}</small></div>
+   <ul>${L(p.feat).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+   <button class="btn p" ${done?"disabled":""} onclick="joinPlan('${p.id}')">${done?t("joined"):t("join")}</button></div>`}).join("");
+ const next=nextClasses();
+ return `<div class="card"><h2>${t("plans")}</h2><div class="grid">${cards}</div>
+  <small class="n">${t("demo_booking")}</small></div>
+  <div class="card"><h2>${t("today")}</h2>${next.length?next.map(c=>clsRow(c)).join(""):`<small class="n">${t("no_cls")}</small>`}</div>
+  <div class="card"><p class="note" style="margin:0">${t("honesty")}</p></div>`;
+}
+window.joinPlan=id=>{
+ if(db.res.some(r=>r.type=="plan"&&r.id==id))return;
+ db.res.push({type:"plan",id,at:Date.now()});save();
+ alert(t("demo_booking"));render();
+};
+function nextClasses(){
+ const d=new Date().getDay();
+ return C.classes.filter(c=>c.d==d).sort((a,b)=>a.t.localeCompare(b.t)).slice(0,4);
+}
+function clsRow(c){
+ const taken=db.res.filter(r=>r.type=="cls"&&r.id==c.id).length;
+ const left=Math.max(0,c.cap-taken);
+ const mine=db.res.some(r=>r.type=="cls"&&r.id==c.id);
+ return `<div class="cls"><span class="t">${c.t}</span><span class="n">${esc(L(c.name))}<small>${t("coach")}: ${esc(c.coach)}</small></span>
+  <span class="spots">${left?left+" "+t("spots_left"):t("full")}</span>
+  <button class="btn s ${left||mine?"p":""}" ${(!left&&!mine)||mine?"disabled":""} onclick="reserve('${c.id}')">${mine?t("reserved"):left?t("reserve"):t("full_cls")}</button></div>`;
+}
+window.reserve=id=>{
+ if(db.res.some(r=>r.type=="cls"&&r.id==id))return;
+ const c=C.classes.find(x=>x.id==id);
+ const taken=db.res.filter(r=>r.type=="cls"&&r.id==id).length;
+ if(taken>=c.cap)return;
+ db.res.push({type:"cls",id,at:Date.now()});save();render();
+};
+
+/* ---------- schedule ---------- */
+function schedV(){
+ const today=new Date().getDay();
+ if(day===null)day=today;
+ const chips=[...Array(7).keys()].map(i=>{
+  const d=(today+i)%7;const dt=new Date(Date.now()+i*864e5);
+  const nm=dt.toLocaleDateString(lang=="ar"?"ar-EG":"en-GB",{weekday:"short"});
+  return `<button class="day ${d==day?"on":""}" onclick="setDay(${d})">${nm}<br>${dt.getDate()}</button>`}).join("");
+ return `<div class="card"><h2>${t("sched")}</h2><div class="days">${chips}</div>
+  <div id="clist">${listFor(day)}</div><small class="n">${t("demo_booking")}</small></div>`;
+}
+function listFor(d){
+ const cs=C.classes.filter(c=>c.d==d).sort((a,b)=>a.t.localeCompare(b.t));
+ return cs.length?cs.map(clsRow).join(""):`<small class="n">${t("no_cls")}</small>`;
+}
+window.setDay=d=>{day=d;render()};
+function wireSched(){}
+
+/* ---------- assistant ---------- */
+function chatV(){
+ if(!db.msgs.length)db.msgs=[{r:"s",x:t("demo_ai")},{r:"a",x:t("hello")}];
+ const msgs=db.msgs.map(m=>`<div class="msg ${m.r}">${m.r=="s"?esc(m.x):esc(m.x)}</div>`).join("");
+ const chips=[
+  lang=="ar"?"الاشتراك بكام؟":"How much is a membership?",
+  lang=="ar"?"مفتوحين لحد امتى؟":"What are your hours?",
+  lang=="ar"?"عايز أجمّد اشتراكي":"Can I freeze my membership?",
+  t("update")
+ ].map(c=>`<button class="chip" onclick="ask('${c.replace(/'/g,"\\'")}')">${esc(c)}</button>`).join("");
+ return `<div class="card"><h2>${t("chat")}</h2><div class="chat" id="chatbox">${msgs}</div>
+  <div class="chips">${chips}</div>
+  <div class="inrow"><input id="q" placeholder="${esc(t("ask_ph"))}" autocomplete="off"><button class="btn p" id="snd">${t("send")}</button></div>
+  <small class="n">${t("demo_ai")} ${t("update_hint")}</small></div>
+  <div id="upd"></div>`;
+}
+function wireChat(){
+ const box=document.getElementById("chatbox");box.scrollTop=box.scrollHeight;
+ const q=document.getElementById("q"),snd=document.getElementById("snd");
+ const fire=()=>{const v=q.value.trim();if(!v)return;q.value="";ask(v)};
+ snd.onclick=fire;q.onkeydown=e=>{if(e.key=="Enter")fire()};
+}
+window.ask=text=>{
+ db.msgs.push({r:"u",x:text});
+ if(/^#(update|تحديث)/i.test(text.trim())){db.msgs.push({r:"a",x:t("upd_title")+" …"});save();render();showUpd();return}
+ const low=text.toLowerCase();
+ const hit=C.kb.find(e=>L(e.q).toLowerCase().split(/\s+/).some(w=>w.length>2&&low.includes(w)));
+ db.msgs.push(hit?{r:"a",x:L(hit.a)}:{r:"a",x:t("esc")+C.phone});
+ if(db.msgs.length>40)db.msgs=db.msgs.slice(-40);
+ save();render();
+};
+function showUpd(){
+ const opts=C.plans.map(p=>`<option value="${p.id}">${esc(L(p.name))} — ${price(p)}</option>`).join("");
+ document.getElementById("upd").innerHTML=`<div class="card"><h3>${t("upd_title")}</h3>
+  <label>${t("pick_plan")}</label><select id="up">${opts}</select>
+  <label>${t("new_price")}</label><input id="np" inputmode="numeric" value="${price(C.plans[0])}">
+  <p><button class="btn p" id="ap">${t("apply")}</button> <button class="btn ghost" id="cx">${t("cancel")}</button></p></div>`;
+ const up=document.getElementById("up"),np=document.getElementById("np");
+ up.onchange=()=>{np.value=price(C.plans.find(p=>p.id==up.value))};
+ document.getElementById("cx").onclick=()=>{document.getElementById("upd").innerHTML=""};
+ document.getElementById("ap").onclick=()=>{
+  const n=parseInt(np.value,10);if(!n||n<1)return;
+  db.plans[up.value]=n;
+  const p=C.plans.find(x=>x.id==up.value);
+  const kbe=C.kb.find(e=>L(e.q).toLowerCase().includes("price")||L(e.q).includes("سعر"));
+  if(kbe){
+   const txt=lang=="ar"
+    ?`${L(p.name)} بقى ${n} جنيه.`
+    :`The ${L(p.name)} plan is now ${n} EGP.`;
+   kbe.a={en:`The ${p.name.en} plan is now ${n} EGP. Three months is ${price(C.plans[1])} EGP, and a 10-class pack is ${price(C.plans[2])} EGP.`,
+          ar:`${p.name.ar} بقى ${n} جنيه. الـ٣ شهور ${price(C.plans[1])} جنيه، وباكيت الـ١٠ حصص ${price(C.plans[2])} جنيه.`};
+  }
+  db.msgs.push({r:"a",x:t("upd_done")+" "+n+" "+L(C.currency)+" ("+L(p.name)+")"});
+  save();document.getElementById("upd").innerHTML="";render();
+  setTimeout(()=>{const b=document.getElementById("chatbox");if(b)b.scrollTop=b.scrollHeight},30);
+ };
+}
+
+/* ---------- owner ---------- */
+function ownerV(){
+ const rows=db.res.length?db.res.map(r=>{
+  const isC=r.type=="cls";const o=isC?C.classes.find(x=>x.id==r.id):C.plans.find(x=>x.id==r.id);
+  const dt=new Date(r.at).toLocaleString(lang=="ar"?"ar-EG":"en-GB");
+  return `<tr><td>${isC?esc(L(o.name))+" · "+o.t:esc(L(o.name))}</td><td>${isC?"class":"plan"}</td><td>${dt}</td></tr>`}).join(""):`<tr><td colspan="3"><small>${t("none_yet")}</small></td></tr>`;
+ const prices=C.plans.map(p=>`<label>${esc(L(p.name))}</label><input id="pp_${p.id}" inputmode="numeric" value="${price(p)}">`).join("");
+ const kb=C.kb.map((e,i)=>`<div style="border-bottom:1px solid #e6eeec;padding:8px 0">
+   <b style="font-size:13.5px">${esc(L(e.q))}</b><br><small style="color:#3d4f4d">${esc(L(e.a))}</small>
+   <button class="btn s ghost" style="float:inline-end" onclick="delKb(${i})">${t("del")}</button></div>`).join("");
+ return `<div class="card"><h2>${t("owner_title")}</h2>
+   <div class="grid"><div><label>${t("gym_name")}</label><input id="gn" value="${esc(L(C.name))}" disabled></div>
+   <div><label>${t("phone")}</label><input id="ph" value="${esc(C.phone)}" disabled></div></div>
+   <label>${t("hours")}</label><input value="${esc(L(C.hours))}" disabled>
+   <h3>${t("plan_prices")}</h3>${prices}
+   <p><button class="btn p" id="sv">${t("save")}</button> <span id="svm"></span></p>
+   <small class="n">${t("local")}</small></div>
+   <div class="card"><h3>${t("bookings")}</h3><table><tr><th>${t("plans")}</th><th>type</th><th>when</th></tr>${rows}</table>
+   <p><button class="btn ghost" id="rs">${t("reset")}</button></p></div>
+   <div class="card"><h3>${t("kb_title")}</h3>${kb}
+   <label>${t("kb_q")}</label><input id="kq"><label>${t("kb_a")}</label><input id="ka">
+   <p><button class="btn p" id="ak">${t("add")}</button></p></div>`;
+}
+function wireOwner(){
+ document.getElementById("sv").onclick=()=>{
+  C.plans.forEach(p=>{const el=document.getElementById("pp_"+p.id);const n=parseInt(el.value,10);if(n&&n>0)db.plans[p.id]=n});
+  save();document.getElementById("svm").textContent=t("saved");
+ };
+ document.getElementById("rs").onclick=()=>{if(confirm(t("reset_q"))){db={res:[],plans:{},lang:lang,msgs:[]};save();render()}};
+ document.getElementById("ak").onclick=()=>{
+  const q=document.getElementById("kq").value.trim(),a=document.getElementById("ka").value.trim();
+  if(!q||!a)return;
+  C.kb.push({q:{en:q,ar:q},a:{en:a,ar:a}});document.getElementById("kq").value="";document.getElementById("ka").value="";render();
+ };
+}
+window.delKb=i=>{C.kb.splice(i,1);render()};
+
+document.getElementById("lang").onclick=()=>{lang=lang=="en"?"ar":"en";db.lang=lang;db.msgs=[];save();render()};
+render();
+</script></body></html>
