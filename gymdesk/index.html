@@ -197,7 +197,7 @@ function clsRow(c,withDay){
  const taken=db.res.filter(r=>r.type=="cls"&&r.id==c.id).length;
  const left=Math.max(0,c.cap-taken);
  const mine=db.res.some(r=>r.type=="cls"&&r.id==c.id);
- return `<div class="cls"><span class="t">${c.t}${withDay?`<small style="display:block;font-weight:500;color:#647572;font-size:11.5px">${dayLabel(c.off||0)}</small>`:""}</span><span class="n">${esc(L(c.name))}<small>${t("coach")}: ${esc(c.coach)}</small></span>
+ return `<div class="cls"><span class="t">${c.t}${withDay?`<small style="display:block;font-weight:500;color:#647572;font-size:11.5px">${dayLabel(c.off||0)}</small>`:""}</span><span class="n">${esc(L(c.name))}<small>${t("coach")} ${esc(c.coach)}</small></span>
   <span class="spots">${left?left+" "+t("spots_left"):t("full")}</span>
   <button class="btn s ${left||mine?"p":""}" ${(!left&&!mine)||mine?"disabled":""} onclick="reserve('${c.id}')">${mine?t("reserved"):left?t("reserve"):t("full_cls")}</button></div>`;
 }
