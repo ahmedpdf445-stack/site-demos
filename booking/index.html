@@ -41,7 +41,7 @@ footer a{color:#fff}
 
 <header><div class="wrap">
  <div>
-  <div class="brand">أحمد عماد · مطوّر برمجيات · مصر</div>
+  <div class="brand" id="brand"></div>
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
  </div>
@@ -137,6 +137,7 @@ function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
  document.title=t.h1;
  document.getElementById("h1").textContent=t.h1;
+ document.getElementById("brand").textContent = lang=="ar" ? "أحمد عماد · مطوّر برمجيات · مصر" : "Ahmed Emad · Software developer · Egypt";
  document.getElementById("lead").textContent=t.lead;
  document.getElementById("demoTitle").textContent=t.demoTitle;
  document.getElementById("demos").innerHTML=t.demos.map(d=>
