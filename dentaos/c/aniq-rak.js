@@ -5,7 +5,7 @@ window.CLINIC_CONFIG = {
   "language": "ar",
   "currency": "AED",
   "slot_minutes": 30,
-  "open": "09:00",
+  "open": "17:00",
   "close": "21:00",
   "days_off": [],
   "area": "Ras Al Khaimah",
@@ -89,5 +89,36 @@ window.CLINIC_CONFIG = {
       "name": "Emergency visit",
       "price": 0
     }
-  ]
+  ],
+  "hours_by_day": [
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    },
+    {
+      "open": "17:00",
+      "close": "21:00"
+    }
+  ],
+  "rating": 4.9
 };
