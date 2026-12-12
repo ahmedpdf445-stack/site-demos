@@ -104,5 +104,35 @@ window.CLINIC_CONFIG = {
       "name": "Emergency visit",
       "price": 0
     }
+  ],
+  "hours_by_day": [
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    }
   ]
 };
