@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "11:00",
   "close": "20:00",
-  "days_off": [
-    5
-  ],
+  "days_off": [],
   "area": "Ajman",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Madeel+Dental+Center+Ajman",
@@ -100,6 +98,33 @@ window.CLINIC_CONFIG = {
       "id": "s13",
       "name": "Emergency visit",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    {
+      "open": "11:00",
+      "close": "20:00"
+    },
+    {
+      "open": "11:00",
+      "close": "20:00"
+    },
+    {
+      "open": "11:00",
+      "close": "20:00"
+    },
+    {
+      "open": "11:00",
+      "close": "20:00"
+    },
+    {
+      "open": "11:00",
+      "close": "20:00"
+    },
+    null,
+    {
+      "open": "11:00",
+      "close": "20:00"
     }
   ]
 };
