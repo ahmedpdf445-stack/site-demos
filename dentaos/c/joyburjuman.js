@@ -8,7 +8,7 @@ window.CLINIC_CONFIG = {
   "open": "09:00",
   "close": "21:00",
   "days_off": [],
-  "area": "Al Mankhool, Dubai",
+  "area": "Bur Dubai, Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Dr.+Joy+Dental+Clinic+-+BurJuman",
   "hours_by_day": [
