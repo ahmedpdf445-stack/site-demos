@@ -94,5 +94,6 @@ window.CLINIC_CONFIG = {
       "name": "Emergency visit",
       "price": 0
     }
-  ]
+  ],
+  "rating": 4.8
 };
