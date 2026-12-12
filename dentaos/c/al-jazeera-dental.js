@@ -38,7 +38,7 @@ window.CLINIC_CONFIG = {
     {
       "id": "s1",
       "name": "Scaling and polish",
-      "price": 300
+      "price": 0
     },
     {
       "id": "s2",
