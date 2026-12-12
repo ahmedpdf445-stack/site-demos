@@ -5,8 +5,8 @@ window.CLINIC_CONFIG = {
   "language": "ar",
   "currency": "AED",
   "slot_minutes": 30,
-  "open": "17:00",
-  "close": "21:00",
+  "open": "09:00",
+  "close": "13:00",
   "days_off": [],
   "area": "Ras Al Khaimah",
   "timezone": "Asia/Dubai",
@@ -92,32 +92,88 @@ window.CLINIC_CONFIG = {
   ],
   "hours_by_day": [
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     },
     {
-      "open": "17:00",
-      "close": "21:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      ]
     }
   ],
   "rating": 4.9
