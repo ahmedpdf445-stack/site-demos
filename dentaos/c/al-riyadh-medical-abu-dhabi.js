@@ -7,10 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "09:00",
   "close": "00:00",
-  "days_off": [
-    5,
-    6
-  ],
+  "days_off": [],
   "area": "Al Shawamekh, Abu Dhabi",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Al+Riyadh+Medical+Centre+Al+Shawamekh,+Abu+Dhabi",
