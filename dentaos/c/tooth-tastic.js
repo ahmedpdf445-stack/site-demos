@@ -7,7 +7,9 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "10:00",
   "close": "23:30",
-  "days_off": [],
+  "days_off": [
+    1
+  ],
   "area": "Al Barsha 1, Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Tooth-Tastic+Dental+Clinic+Al+Barsha+1,+Dubai",
