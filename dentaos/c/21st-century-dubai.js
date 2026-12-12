@@ -7,7 +7,9 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "10:00",
   "close": "19:00",
-  "days_off": [],
+  "days_off": [
+    0
+  ],
   "address": "Royal Class Business Center, Dubai Investments Park, Dubai",
   "area": "Dubai Investments Park, Dubai",
   "timezone": "Asia/Dubai",
