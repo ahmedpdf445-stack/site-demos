@@ -8,7 +8,7 @@ window.CLINIC_CONFIG = {
   "open": "09:00",
   "close": "20:00",
   "days_off": [],
-  "area": "Umm Suqeim, Dubai",
+  "area": "Umm Suqeim 2, Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Dr.+Joy+Dental+Clinic+-+Jumeirah+Al+Wasl+Road",
   "hours_by_day": [
