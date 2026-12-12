@@ -1,0 +1,103 @@
+window.CLINIC_CONFIG = {
+  "name": "Factor Smile Dental Clinic",
+  "phone": "+971 54 398 4003",
+  "country_code": "971",
+  "language": "ar",
+  "currency": "AED",
+  "slot_minutes": 30,
+  "open": "09:00",
+  "close": "21:00",
+  "days_off": [],
+  "area": "City Walk, Dubai",
+  "timezone": "Asia/Dubai",
+  "map_link": "https://maps.google.com/?q=Factor+Smile+Dental+Clinic+City+Walk,+Dubai",
+  "doctors": [
+    {
+      "id": "d1",
+      "name": "Clinic dental team",
+      "specialty": "Dentistry"
+    }
+  ],
+  "services": [
+    {
+      "id": "s1",
+      "name": "Consultation",
+      "price": 0
+    },
+    {
+      "id": "s2",
+      "name": "Dental implants",
+      "price": 0
+    },
+    {
+      "id": "s3",
+      "name": "Veneers",
+      "price": 0
+    },
+    {
+      "id": "s4",
+      "name": "Teeth whitening",
+      "price": 0
+    },
+    {
+      "id": "s5",
+      "name": "Orthodontics",
+      "price": 0
+    },
+    {
+      "id": "s6",
+      "name": "Root canal treatment",
+      "price": 0
+    },
+    {
+      "id": "s7",
+      "name": "Crowns",
+      "price": 0
+    },
+    {
+      "id": "s8",
+      "name": "Fillings",
+      "price": 0
+    },
+    {
+      "id": "s9",
+      "name": "Scaling and cleaning",
+      "price": 0
+    },
+    {
+      "id": "s10",
+      "name": "Tooth extraction",
+      "price": 0
+    },
+    {
+      "id": "s11",
+      "name": "Children's dentistry",
+      "price": 0
+    },
+    {
+      "id": "s12",
+      "name": "Gum treatment",
+      "price": 0
+    },
+    {
+      "id": "s13",
+      "name": "Emergency visit",
+      "price": 0
+    },
+    {
+      "id": "s14",
+      "name": "Dental implant with placement",
+      "price": 3500
+    },
+    {
+      "id": "s15",
+      "name": "Zoom whitening",
+      "price": 2350
+    },
+    {
+      "id": "s16",
+      "name": "Check-up",
+      "price": 799
+    }
+  ]
+};
