@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "09:00",
   "close": "21:00",
-  "days_off": [
-    5
-  ],
+  "days_off": [],
   "area": "Abu Dhabi",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Boston+Dental+Center+Abu+Dhabi",
