@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "10:00",
   "close": "19:00",
-  "days_off": [
-    0
-  ],
+  "days_off": [],
   "address": "Royal Class Business Center, Dubai Investments Park, Dubai",
   "area": "Dubai Investments Park, Dubai",
   "timezone": "Asia/Dubai",
@@ -66,6 +64,33 @@ window.CLINIC_CONFIG = {
       "id": "s9",
       "name": "Emergency visit",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    null,
+    {
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "open": "10:00",
+      "close": "19:00"
     }
   ]
 };
