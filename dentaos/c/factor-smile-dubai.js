@@ -99,5 +99,36 @@ window.CLINIC_CONFIG = {
       "name": "Check-up",
       "price": 799
     }
-  ]
+  ],
+  "hours_by_day": [
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    }
+  ],
+  "rating": 4.9
 };
