@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "09:00",
   "close": "21:00",
-  "days_off": [
-    0
-  ],
+  "days_off": [],
   "address": "Al Zahra Street, Al Nabbaa, Sharjah",
   "area": "Al Nabbaa, Sharjah",
   "timezone": "Asia/Dubai",
@@ -96,6 +94,33 @@ window.CLINIC_CONFIG = {
       "id": "s15",
       "name": "Bonding",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    null,
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "12:00",
+      "close": "20:00"
     }
   ]
 };
