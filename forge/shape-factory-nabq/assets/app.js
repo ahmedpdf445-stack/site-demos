@@ -216,6 +216,10 @@
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
+  function coachOf(s) {
+    return G.coaches.filter(function (c) { return c.id === s.coach; })[0] || G.coaches[0];
+  }
+
   function findSession(id) {
     var now = new Date();
     for (var d = 0; d < 9; d++) {
@@ -278,7 +282,7 @@
       }
       sheetBody.innerHTML = summary +
         '<div class="field"><label>' + t("الاسم", "Name") + '</label><input id="fName" autocomplete="name" placeholder="' + t("اسمك", "Your name") + '" value="' + (state.name || "") + '"></div>' +
-        '<div class="field"><label>' + t("الموبايل", "Mobile") + '</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + (state.phone || "") + '"><span class="hint">' + t("هنبعتلك التأكيد على الواتساب.", "We send your confirmation on WhatsApp.") + "</span></div>" +
+        '<div class="field"><label>' + t("الموبايل", "Mobile") + '</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + (state.phone || "") + '"><span class="hint">' + t("بعد التأكيد هتبعت الحجز للجيم على الواتساب بضغطة.", "After you confirm, you send the booking to the gym on WhatsApp in one tap.") + "</span></div>" +
         '<div id="err" style="color:var(--red);font-size:13.5px;margin-bottom:10px;display:none"></div>' +
         '<button class="btn" id="confirmBtn">' + t("أكّد الحجز", "Confirm booking") + "</button>";
       document.getElementById("confirmBtn").addEventListener("click", confirmBooking);
@@ -287,16 +291,37 @@
     stepMarks(3);
     sheetTitle.textContent = t("تم", "Done");
     var b = state.result;
+    var rows = [];
+    if (state.mode === "plan") {
+      var pp = G.plans.filter(function (x) { return x.id === state.plan; })[0];
+      rows.push([t("الباقة", "Plan"), pp[LANG]]);
+    } else {
+      var ss = state.session, cc = coachOf(ss);
+      rows.push([t("الحصة", "Session"), G.programs[ss.program][LANG]]);
+      rows.push([t("المعاد", "When"), b.when]);
+      rows.push([t("الكابتن", "Coach"), LANG === "ar" ? cc.nameAr : cc.nameEn]);
+    }
+    rows.push([t("الاسم", "Name"), b.name]);
+    rows.push([t("الموبايل", "Mobile"), b.phone]);
     sheetBody.innerHTML = '<div class="done"><div class="tick">✓</div>' +
-      "<h3>" + (state.mode === "plan" ? t("طلب الاشتراك وصل", "Membership request in") : t("مكانك محجوز", "Your place is booked")) + "</h3>" +
+      "<h3>" + (state.mode === "plan" ? t("طلبك محفوظ", "Request saved") : t("مكانك محجوز", "Your place is booked")) + "</h3>" +
       "<p>" + (state.mode === "plan"
-        ? t("الكابتن هيكلمك على " + b.phone + " يأكد السعر ويحدد أول يوم.", "A coach will call you on " + b.phone + " to confirm the price and your first day.")
+        ? t("فاضل خطوة واحدة تودّي الطلب للجيم.", "One step left to send the request to the gym.")
         : t("حصتك " + b.when + ". تعالى قبل المعاد بـ10 دقايق.", "Your session is " + b.when + ". Come 10 minutes early.")) + "</p>" +
-      '<div class="code">' + b.code + "</div>" +
-      '<p style="font-size:12.5px;color:var(--muted2)">' + t("احتفظ بالكود — هيتطلب منك على الباب.", "Keep the code — we ask for it at the door.") + "</p>" +
-      '<div style="display:grid;gap:10px;margin-top:20px">' +
-      '<a class="btn" target="_blank" rel="noopener" href="' + b.wa + '">' + t("ابعت التأكيد على واتساب", "Send the confirmation on WhatsApp") + "</a>" +
-      '<button class="btn ghost" id="closeDone">' + t("تمام", "Close") + "</button></div></div>";
+      '<div class="notice"><span aria-hidden="true">!</span><span>' +
+        t("الحجز مش بيوصل الجيم غير لما تدوس الزرار ده. الخطوة دي هي اللي بتبعت الحجز للكابتن على الواتساب — متسيبها.",
+          "Your booking only reaches the gym when you tap the button below. This is the step that sends it to the coach on WhatsApp, so do not skip it.") +
+      "</span></div>" +
+      '<a class="btn wa-big" id="sendWa" target="_blank" rel="noopener" href="' + b.wa + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.09c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.45-.72-2.94-1.16-4.8-4.2-4.94-4.4-.15-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>' +
+        t("ابعت الحجز للجيم على واتساب", "Send the booking to the gym on WhatsApp") +
+      "</a>" +
+      '<div class="detail">' +
+        rows.map(function (r) { return "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>"; }).join("") +
+        '<div><span>' + t("كود الحجز", "Booking code") + '</span><b class="code-inline">' + b.code + "</b></div>" +
+      "</div>" +
+      '<p class="done-note">' + t("الكود ده هيتطلب منك على الباب.", "We ask for this code at the door.") + "</p>" +
+      '<button class="btn ghost" id="closeDone" style="margin-top:14px;width:100%">' + t("تمام", "Close") + "</button></div>";
     document.getElementById("closeDone").addEventListener("click", closeSheet);
   }
 
@@ -308,23 +333,36 @@
     if (!/^01[0-9]{9}$/.test(phone)) { err.textContent = t("رقم الموبايل لازم 11 رقم ويبدأ بـ01", "The mobile number must be 11 digits and start with 01"); err.style.display = "block"; return; }
     var code = "SF-" + String(Math.floor(1000 + Math.random() * 8999));
     var rec = { code: code, name: name, phone: phone, kind: state.mode, at: new Date().toISOString() };
-    var when = "", waText = "";
+    var when = "", target = G.bookingWa, lines = [];
     if (state.mode === "plan") {
       var p = G.plans.filter(function (x) { return x.id === state.plan; })[0];
       rec.plan = p.id;
-      waText = t("اشتراك جديد في شيب فاكتوري: " + p.ar + " — " + name + " — " + phone + " — " + code,
-                  "New membership at Shape Factory: " + p.en + " — " + name + " — " + phone + " — " + code);
+      lines.push(t("طلب اشتراك جديد — شيب فاكتوري جيم", "New membership request — Shape Factory Gym"));
+      lines.push(t("الباقة: ", "Plan: ") + p[LANG]);
+      lines.push(t("المدة: ", "Length: ") + (LANG === "ar" ? p.perAr : p.perEn));
     } else {
       var s = state.session;
+      var prog = G.programs[s.program];
+      var co = coachOf(s);
       rec.sessionId = s.id;
       rec.session = s;
+      rec.coach = co.id;
       when = sessionLabel(s);
-      waText = t("حجز حصة في شيب فاكتوري: " + G.programs[s.program].ar + " — " + when + " — " + name + " — " + phone + " — " + code,
-                  "Session booking at Shape Factory: " + G.programs[s.program].en + " — " + when + " — " + name + " — " + phone + " — " + code);
+      target = co.wa; /* the coach running this session */
+      lines.push(t("حجز حصة جديد — شيب فاكتوري جيم", "New session booking — Shape Factory Gym"));
+      lines.push(t("الحصة: ", "Session: ") + prog[LANG]);
+      lines.push(t("المعاد: ", "When: ") + when);
+      lines.push(t("الكابتن: ", "Coach: ") + (LANG === "ar" ? co.nameAr : co.nameEn));
     }
+    lines.push(t("الاسم: ", "Name: ") + name);
+    lines.push(t("الموبايل: ", "Mobile: ") + phone);
+    lines.push(t("كود الحجز: ", "Booking code: ") + code);
     rec.when = when;
     saveBooking(rec);
-    state.result = { code: code, phone: phone, when: when, wa: "https://wa.me/" + G.coaches[0].wa + "?text=" + encodeURIComponent(waText) };
+    state.result = {
+      code: code, name: name, phone: phone, when: when,
+      wa: "https://wa.me/" + target + "?text=" + encodeURIComponent(lines.join("\n"))
+    };
     state.step = 3;
     drawStep();
     renderAll();

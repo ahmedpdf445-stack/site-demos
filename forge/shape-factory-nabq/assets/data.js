@@ -20,6 +20,10 @@ window.SF = (function () {
     addressEn:
       "Nabq, Al-Arab Sat, next to Al-Aish bakery, above Samir Abdallah Glass Co. — gym entrance by the Al-Qub olive press, Sharm El-Sheikh",
     email: "zazo.zazo57@yahoo.com",
+    /* The gym's own published booking number (same as the Facebook page), used
+       for membership requests. Session bookings go to the coach running them. */
+    bookingPhone: "01064335492",
+    bookingWa: "201064335492",
     fbUrl: "https://www.facebook.com/people/Shape-Factory-gym/100064211317610/",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Shape+factory+gym&query_place_id=ChIJbfMw3lJNUxQRcJCCm73cTPU",
