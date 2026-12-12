@@ -6,7 +6,7 @@ window.CLINIC_CONFIG = {
   "currency": "AED",
   "slot_minutes": 30,
   "open": "09:00",
-  "close": "13:00",
+  "close": "21:00",
   "days_off": [],
   "area": "Al Nahda, Sharjah",
   "timezone": "Asia/Dubai",
@@ -108,7 +108,11 @@ window.CLINIC_CONFIG = {
         {
           "open": "09:00",
           "close": "21:00"
-        },
+        }
+      ]
+    },
+    {
+      "windows": [
         {
           "open": "09:00",
           "close": "21:00"
@@ -120,31 +124,11 @@ window.CLINIC_CONFIG = {
         {
           "open": "09:00",
           "close": "21:00"
-        },
-        {
-          "open": "09:00",
-          "close": "21:00"
         }
       ]
     },
     {
       "windows": [
-        {
-          "open": "09:00",
-          "close": "21:00"
-        },
-        {
-          "open": "09:00",
-          "close": "21:00"
-        }
-      ]
-    },
-    {
-      "windows": [
-        {
-          "open": "09:00",
-          "close": "21:00"
-        },
         {
           "open": "09:00",
           "close": "21:00"
