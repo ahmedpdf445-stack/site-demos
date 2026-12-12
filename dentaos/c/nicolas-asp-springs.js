@@ -1,6 +1,6 @@
 window.CLINIC_CONFIG = {
   "name": "Drs. Nicolas & Asp - Springs Souk",
-  "phone": "+971 4 388 3444",
+  "phone": "+971 4 557 2949",
   "country_code": "971",
   "language": "ar",
   "currency": "AED",
