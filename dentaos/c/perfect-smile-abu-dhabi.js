@@ -65,5 +65,35 @@ window.CLINIC_CONFIG = {
       "name": "Teeth whitening",
       "price": 0
     }
+  ],
+  "hours_by_day": [
+    {
+      "open": "13:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "13:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    },
+    {
+      "open": "09:00",
+      "close": "21:00"
+    }
   ]
 };
