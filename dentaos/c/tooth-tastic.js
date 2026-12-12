@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "10:00",
   "close": "23:30",
-  "days_off": [
-    1
-  ],
+  "days_off": [],
   "area": "Al Barsha 1, Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Tooth-Tastic+Dental+Clinic+Al+Barsha+1,+Dubai",
@@ -100,6 +98,33 @@ window.CLINIC_CONFIG = {
       "id": "s15",
       "name": "Emergency visit",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    {
+      "open": "10:00",
+      "close": "23:30"
+    },
+    null,
+    {
+      "open": "10:00",
+      "close": "23:30"
+    },
+    {
+      "open": "10:00",
+      "close": "23:30"
+    },
+    {
+      "open": "10:00",
+      "close": "23:30"
+    },
+    {
+      "open": "10:00",
+      "close": "23:30"
+    },
+    {
+      "open": "10:00",
+      "close": "23:30"
     }
   ]
 };
