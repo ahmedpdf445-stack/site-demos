@@ -5,8 +5,8 @@ window.CLINIC_CONFIG = {
   "language": "ar",
   "currency": "AED",
   "slot_minutes": 30,
-  "open": "16:00",
-  "close": "22:00",
+  "open": "09:00",
+  "close": "13:00",
   "days_off": [],
   "area": "Ajman",
   "timezone": "Asia/Dubai",
@@ -87,32 +87,88 @@ window.CLINIC_CONFIG = {
   ],
   "hours_by_day": [
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "15:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:30"
+        },
+        {
+          "open": "15:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "16:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "16:00",
+          "close": "22:00"
+        }
+      ]
     }
   ],
   "rating": 4.8
