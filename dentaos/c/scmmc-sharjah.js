@@ -6,7 +6,7 @@ window.CLINIC_CONFIG = {
   "currency": "AED",
   "slot_minutes": 30,
   "open": "09:00",
-  "close": "21:00",
+  "close": "20:30",
   "days_off": [],
   "area": "Sharjah",
   "timezone": "Asia/Dubai",
@@ -94,5 +94,33 @@ window.CLINIC_CONFIG = {
       "name": "Emergency visit",
       "price": 0
     }
-  ]
+  ],
+  "hours_by_day": [
+    {
+      "open": "09:00",
+      "close": "20:30"
+    },
+    {
+      "open": "11:00",
+      "close": "20:30"
+    },
+    {
+      "open": "11:00",
+      "close": "20:30"
+    },
+    {
+      "open": "11:00",
+      "close": "20:30"
+    },
+    {
+      "open": "09:30",
+      "close": "18:00"
+    },
+    null,
+    {
+      "open": "11:00",
+      "close": "20:30"
+    }
+  ],
+  "rating": 4.8
 };
