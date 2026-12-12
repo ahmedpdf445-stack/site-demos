@@ -5,7 +5,7 @@ window.CLINIC_CONFIG = {
   "language": "ar",
   "currency": "AED",
   "slot_minutes": 30,
-  "open": "11:30",
+  "open": "12:00",
   "close": "20:00",
   "days_off": [
     1
