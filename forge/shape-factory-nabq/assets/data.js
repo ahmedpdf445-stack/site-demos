@@ -16,9 +16,11 @@ window.SF = (function () {
     areaAr: "نبق — العرب سات",
     areaEn: "Nabq, Al-Arab Sat",
     addressAr:
-      "نبق، العرب سات، بجوار فرن العيش، أعلى شركة سمير عبدالله للزجاج — مدخل الجيم من خلف المبنى، شرم الشيخ",
+      "نبق، العرب سات، بجوار فرن العيش، أعلى شركة سمير عبدالله للزجاج — مدخل الجيم من عند معصرة القب، شرم الشيخ",
     addressEn:
-      "Nabq, Al-Arab Sat, next to Al-Aish bakery, above Samir Abdallah Glass Co. — gym entrance at the back of the building, Sharm El-Sheikh",
+      "Nabq, Al-Arab Sat, next to Al-Aish bakery, above Samir Abdallah Glass Co. — gym entrance by the Al-Qub olive press, Sharm El-Sheikh",
+    email: "zazo.zazo57@yahoo.com",
+    fbUrl: "https://www.facebook.com/people/Shape-Factory-gym/100064211317610/",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Shape+factory+gym&query_place_id=ChIJbfMw3lJNUxQRcJCCm73cTPU",
     lat: 28.0334375,
@@ -26,6 +28,17 @@ window.SF = (function () {
     rating: 4.4,
     reviews: 19,
     followers: "2.6K",
+    /* صور الجيم نفسها، من صفحة الجيم على فيسبوك: صورة الغلاف وقصص الأعضاء */
+    gallery: [
+      { src: "assets/img/cover.jpg", capAr: "صالة المصنع في نبق", capEn: "The floor in Nabq" },
+      { src: "assets/img/story-1.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-2.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-3.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-4.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-5.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-6.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
+      { src: "assets/img/story-7.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" }
+    ],
     coaches: [
       {
         id: "ahmed",

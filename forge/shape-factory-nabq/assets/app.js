@@ -1,4 +1,4 @@
-/* Shape Factory Gym — public page behaviour */
+/* شيب فاكتوري جيم — سلوك الصفحة */
 (function () {
   var G = SF.GYM;
   var LANG = localStorage.getItem("sf.lang") || "ar";
@@ -6,8 +6,8 @@
 
   var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  var MON_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-  var MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var MON_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function t(ar, en) { return LANG === "ar" ? ar : en; }
   function dayName(d) { return LANG === "ar" ? DAY_AR[d.getDay()] : DAY_EN[d.getDay()]; }
@@ -17,6 +17,16 @@
   }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function sameDay(a, b) { return SF.dateKey(a) === SF.dateKey(b); }
+
+  /* 24h "17:30" -> "5:30 م" (نص عربي، والأرقام معزولة عن اتجاه السطر) */
+  function clock(hhmm) {
+    var p = hhmm.split(":");
+    var H = Number(p[0]), M = p[1];
+    var h12 = H % 12; if (h12 === 0) h12 = 12;
+    var suf = LANG === "ar" ? (H < 12 ? "ص" : "م") : (H < 12 ? "AM" : "PM");
+    return h12 + ":" + M + " " + suf;
+  }
+  function clockHtml(hhmm) { return "<bdi>" + clock(hhmm) + "</bdi>"; }
 
   function bookings() {
     try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
@@ -29,7 +39,7 @@
     return bookings().filter(function (b) { return b.sessionId === sessionId; }).length;
   }
 
-  /* ---------- language ---------- */
+  /* ---------- اللغة ---------- */
   function applyLang() {
     document.documentElement.lang = LANG;
     document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -46,10 +56,10 @@
     applyLang();
   });
 
-  /* ---------- renderers ---------- */
+  /* ---------- الرسم ---------- */
   function renderTicker() {
     var items = LANG === "ar"
-      ? ["حديد وأوزان", "لياقة وتخسيس", "تمرين شخصي", "متابعة أونلاين", "عرض الـ٣ شهور — خصم ٢٠٪", "نبق · العرب سات"]
+      ? ["حديد وأوزان", "لياقة وتخسيس", "تمرين شخصي", "متابعة أونلاين", "عرض الـ3 شهور — خصم 20%", "نبق · العرب سات"]
       : ["Weights", "Fitness & fat loss", "Personal training", "Online follow-up", "3 months — 20% off", "Nabq · Al-Arab Sat"];
     var html = items.map(function (i) { return "<span>" + i + "</span>"; }).join("");
     document.getElementById("ticker").innerHTML = html + html;
@@ -61,16 +71,15 @@
     var chips = [];
     chips.push('<span class="chip ' + (st.open ? "" : "closed") + '"><span class="dot"></span>' +
       (st.open
-        ? t("مفتوح دلوقتي — لحد " + st.closesAt, "Open now — until " + st.closesAt)
-        : t("مقفول — بيفتح " + st.opensAt, "Closed — opens " + st.opensAt)) + "</span>");
-    chips.push('<span class="chip"><b>4.4 ★</b> ' + t("على جوجل", "on Google") + "</span>");
+        ? t("مفتوح دلوقتي — لحد " + clock(st.closesAt), "Open now — until " + clock(st.closesAt))
+        : t("مقفول — بيفتح " + clock(st.opensAt), "Closed — opens " + clock(st.opensAt))) + "</span>");
+    chips.push('<span class="chip"><b>' + G.rating + " ★</b> " + t("على جوجل", "on Google") + "</span>");
     chips.push('<span class="chip">' + t("كابتن أحمد سلامه · كابتن زيزو خليفه", "Coach Ahmed Salama · Coach Zizo Khalifa") + "</span>");
     box.innerHTML = chips.join("");
   }
 
-  function sessionRow(s, opts) {
+  function sessionCard(s) {
     var now = new Date();
-    var startMin = SF.minutes(s.start);
     var endMin = SF.minutes(s.end);
     var curMin = now.getHours() * 60 + now.getMinutes();
     var isToday = s.date === SF.dateKey(now);
@@ -78,22 +87,24 @@
     var extra = bookedCount(s.id);
     var taken = Math.min(s.cap, s.booked + extra);
     var full = taken >= s.cap;
+    var pct = Math.round((taken / s.cap) * 100);
     var prog = G.programs[s.program];
     var coach = G.coaches.filter(function (c) { return c.id === s.coach; })[0];
     var coachName = LANG === "ar" ? coach.nameAr : coach.nameEn;
-    var initial = LANG === "ar" ? coachName.replace("كابتن ", "").charAt(0) : coachName.replace("Coach ", "").charAt(0);
+    var initial = coachName.replace(/^كابتن |^Coach /, "").charAt(0);
     var btn = past
-      ? '<button class="btn sm ghost" disabled>' + t("خلصت", "Done") + "</button>"
+      ? '<button class="btn sm ghost" disabled>' + t("خلصت", "Finished") + "</button>"
       : full
-        ? '<button class="btn sm ghost" disabled>' + t("كامل", "Full") + "</button>"
-        : '<button class="btn sm" data-session="' + s.id + '">' + t("احجز", "Book") + "</button>";
+        ? '<button class="btn sm ghost" disabled>' + t("الحصة كاملة", "Session full") + "</button>"
+        : '<button class="btn sm" data-session="' + s.id + '">' + t("احجز مكانك", "Book your place") + "</button>";
     return '<article class="sess' + (past ? " past" : "") + '">' +
-      '<div class="time">' + s.start + "<small>" + t("لحد ", "to ") + s.end + "</small></div>" +
+      '<div class="time">' + clockHtml(s.start) + "<small>" + t("لحد ", "to ") + clockHtml(s.end) + "</small></div>" +
+      '<div class="spots">' + (full
+        ? '<span class="full">' + t("الحصة كاملة", "Full") + "</span>"
+        : t("فاضي", "free") + " <b><bdi>" + (s.cap - taken) + "</bdi></b> " + t("من", "of") + " <bdi>" + s.cap + "</bdi>") +
+        '<div class="capbar"><i class="' + (full ? "hot" : "") + '" style="width:' + pct + '%"></i></div></div>' +
       '<div class="what"><b>' + prog[LANG] + "</b><span>" + prog["note" + (LANG === "ar" ? "Ar" : "En")] + "</span></div>" +
       '<div class="coach"><span class="av">' + initial + "</span><span>" + coachName + "</span></div>" +
-      '<div class="spots">' + (full
-        ? '<span class="full">' + t("الحصة كاملة", "Session full") + "</span>"
-        : "<b>" + (s.cap - taken) + "</b> " + t("من " + s.cap + " فاضي", "of " + s.cap + " free")) + "</div>" +
       '<div class="act">' + btn + "</div></article>";
   }
 
@@ -101,13 +112,14 @@
     var now = new Date();
     var list = SF.sessionsFor(now);
     var st = SF.openState(now);
+    var h = G.hours[now.getDay()];
     document.getElementById("daybar").innerHTML =
       '<span class="today-date">' + dateLabel(now) + "</span>" +
       '<span class="sep"></span>' +
-      '<span class="muted">' + t("مواعيد النهاردة: " + G.hours[now.getDay()].open + " — " + G.hours[now.getDay()].close, "Today: " + G.hours[now.getDay()].open + " — " + G.hours[now.getDay()].close) + "</span>" +
+      '<span class="muted">' + t("الجيم من " + clock(h.open) + " لـ " + clock(h.close), "Open " + clock(h.open) + " to " + clock(h.close)) + "</span>" +
       '<span class="spacer"></span>' +
       '<span class="chip ' + (st.open ? "" : "closed") + '"><span class="dot"></span>' + (st.open ? t("مفتوح", "Open") : t("مقفول", "Closed")) + "</span>";
-    document.getElementById("todayList").innerHTML = list.map(function (s) { return sessionRow(s); }).join("");
+    document.getElementById("todayList").innerHTML = list.map(sessionCard).join("");
   }
 
   var weekOffset = 0;
@@ -121,8 +133,7 @@
       tabs.push('<button class="' + cls + '" data-day="' + i + '">' + dayName(d) + "<small>" + d.getDate() + " " + (LANG === "ar" ? MON_AR[d.getMonth()] : MON_EN[d.getMonth()]) + "</small></button>");
     }
     document.getElementById("weekTabs").innerHTML = tabs.join("");
-    var sel = days[weekOffset];
-    document.getElementById("weekList").innerHTML = SF.sessionsFor(sel).map(function (s) { return sessionRow(s); }).join("");
+    document.getElementById("weekList").innerHTML = SF.sessionsFor(days[weekOffset]).map(sessionCard).join("");
   }
 
   function renderPlans() {
@@ -142,13 +153,25 @@
   function renderCoaches() {
     document.getElementById("coachList").innerHTML = G.coaches.map(function (c) {
       var name = LANG === "ar" ? c.nameAr : c.nameEn;
-      return '<div class="coach"><div class="ph">' + name.replace(/كابتن |Coach /, "").charAt(0) + "</div><div>" +
+      return '<div class="coach"><div class="ph">' + name.replace(/^كابتن |^Coach /, "").charAt(0) + "</div><div>" +
         "<h3>" + name + "</h3>" +
         '<div class="role">' + (LANG === "ar" ? c.roleAr : c.roleEn) + "</div>" +
         "<p>" + (LANG === "ar" ? c.bioAr : c.bioEn) + "</p>" +
-        '<a class="link" target="_blank" rel="noopener" href="https://wa.me/' + c.wa + '">' + t("كلّم الكابتن على الواتساب", "Message the coach") + " ←</a>" +
+        '<a class="link" target="_blank" rel="noopener" href="https://wa.me/' + c.wa + '">' + t("كلّم الكابتن على الواتساب", "Message the coach") + "</a>" +
         "</div></div>";
     }).join("");
+  }
+
+  function renderGallery() {
+    var box = document.getElementById("gallery");
+    if (!box) return;
+    box.innerHTML = (G.gallery || []).map(function (g) {
+      return '<figure class="' + (g.wide ? "wide" : "") + '">' +
+        '<img src="' + g.src + '" alt="' + (LANG === "ar" ? g.capAr : g.capEn) + '" loading="lazy">' +
+        (g.wide ? "<figcaption>" + (LANG === "ar" ? g.capAr : g.capEn) + "</figcaption>" : "") + "</figure>";
+    }).join("");
+    var fb = document.getElementById("fbLink");
+    if (fb) fb.href = G.fbUrl;
   }
 
   function renderPlace() {
@@ -156,25 +179,28 @@
     document.getElementById("mapsLink").href = G.mapsUrl;
     document.getElementById("contacts").innerHTML = G.coaches.map(function (c) {
       return '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/' + c.wa + '">' +
-        t("واتساب ", "WhatsApp ") + c.phone + "</a>";
-    }).join("") + '<a class="btn ghost sm" href="tel:+2' + G.coaches[0].phone + '">' + t("اتصال", "Call") + "</a>";
+        t("واتساب ", "WhatsApp ") + '<bdi dir="ltr">' + c.phone + "</bdi></a>";
+    }).join("") +
+      '<a class="btn ghost sm" href="tel:+2' + G.coaches[0].phone + '">' + t("اتصال", "Call") + "</a>" +
+      '<a class="btn ghost sm" href="mailto:' + G.email + '">' + t("إيميل", "Email") + "</a>";
 
     var now = new Date();
     var rows = "";
     for (var i = 0; i < 7; i++) {
       var d = (now.getDay() + i) % 7;
       var h = G.hours[d];
-      rows += '<tr class="' + (i === 0 ? "now" : "") + '"><td>' + (LANG === "ar" ? DAY_AR[d] : DAY_EN[d]) + "</td><td>" + h.open + " — " + h.close + "</td></tr>";
+      rows += '<tr class="' + (i === 0 ? "now" : "") + '"><td>' + (LANG === "ar" ? DAY_AR[d] : DAY_EN[d]) + "</td><td>" +
+        clockHtml(h.open) + " — " + clockHtml(h.close) + "</td></tr>";
     }
     document.getElementById("hoursTable").innerHTML = rows;
     document.getElementById("waMobile").href = "https://wa.me/" + G.coaches[0].wa;
   }
 
   function renderAll() {
-    renderTicker(); renderHero(); renderToday(); renderWeek(); renderPlans(); renderCoaches(); renderPlace();
+    renderTicker(); renderHero(); renderToday(); renderWeek(); renderPlans(); renderCoaches(); renderGallery(); renderPlace();
   }
 
-  /* ---------- booking sheet ---------- */
+  /* ---------- شيت الحجز ---------- */
   var overlay = document.getElementById("overlay");
   var sheetBody = document.getElementById("sheetBody");
   var sheetTitle = document.getElementById("sheetTitle");
@@ -182,7 +208,10 @@
   var state = { mode: null, session: null, plan: null, step: 1, name: "", phone: "" };
 
   function openSheet() { overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
-  function closeSheet() { overlay.classList.remove("open"); document.body.style.overflow = ""; state = { mode: null, session: null, plan: null, step: 1, name: "", phone: "" }; }
+  function closeSheet() {
+    overlay.classList.remove("open"); document.body.style.overflow = "";
+    state = { mode: null, session: null, plan: null, step: 1, name: "", phone: "" };
+  }
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
@@ -214,7 +243,7 @@
 
   function sessionLabel(s) {
     var d = new Date(s.date + "T00:00:00");
-    return dateLabel(d) + " · " + s.start + " — " + s.end;
+    return dateLabel(d) + " · " + clock(s.start) + " — " + clock(s.end);
   }
 
   function drawStep() {
@@ -224,10 +253,10 @@
       var opts = upcomingSessions(8).map(function (s) {
         var prog = G.programs[s.program];
         return '<button data-pick="' + s.id + '"><span><b>' + prog[LANG] + "</b><small>" + sessionLabel(s) + "</small></span>" +
-          '<span class="n">' + s.start + "</span></button>";
+          '<span class="n">' + clock(s.start) + "</span></button>";
       }).join("");
       sheetBody.innerHTML = '<div class="pick">' + opts + "</div>" +
-        '<p class="plans-note">' + t("كل الحصص بتبدأ في معادها. لو مش عضو، اختار حصة تجريبية وهنستقبلك.", "Every session starts on time. Not a member yet? Pick a trial session and we will meet you at the door.") + "</p>";
+        '<p class="note">' + t("كل الحصص بتبدأ في معادها. لو مش عضو، اختار حصة تجريبية وهنستقبلك.", "Every session starts on time. Not a member yet? Pick a trial session and we will meet you at the door.") + "</p>";
       return;
     }
     if (state.step === 2) {
@@ -249,13 +278,12 @@
       }
       sheetBody.innerHTML = summary +
         '<div class="field"><label>' + t("الاسم", "Name") + '</label><input id="fName" autocomplete="name" placeholder="' + t("اسمك", "Your name") + '" value="' + (state.name || "") + '"></div>' +
-        '<div class="field"><label>' + t("الموبايل", "Mobile") + '</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + (state.phone || "") + '"><span class="hint">' + t("هنبعتلك تأكيد على الواتساب.", "We send your confirmation on WhatsApp.") + "</span></div>" +
-        '<div id="err" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none"></div>' +
+        '<div class="field"><label>' + t("الموبايل", "Mobile") + '</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + (state.phone || "") + '"><span class="hint">' + t("هنبعتلك التأكيد على الواتساب.", "We send your confirmation on WhatsApp.") + "</span></div>" +
+        '<div id="err" style="color:var(--red);font-size:13.5px;margin-bottom:10px;display:none"></div>' +
         '<button class="btn" id="confirmBtn">' + t("أكّد الحجز", "Confirm booking") + "</button>";
       document.getElementById("confirmBtn").addEventListener("click", confirmBooking);
       return;
     }
-    // step 3 done
     stepMarks(3);
     sheetTitle.textContent = t("تم", "Done");
     var b = state.result;
@@ -263,7 +291,7 @@
       "<h3>" + (state.mode === "plan" ? t("طلب الاشتراك وصل", "Membership request in") : t("مكانك محجوز", "Your place is booked")) + "</h3>" +
       "<p>" + (state.mode === "plan"
         ? t("الكابتن هيكلمك على " + b.phone + " يأكد السعر ويحدد أول يوم.", "A coach will call you on " + b.phone + " to confirm the price and your first day.")
-        : t("حصتك " + b.when + ". تعالى قبل المعاد بـ١٠ دقايق.", "Your session is " + b.when + ". Come 10 minutes early.")) + "</p>" +
+        : t("حصتك " + b.when + ". تعالى قبل المعاد بـ10 دقايق.", "Your session is " + b.when + ". Come 10 minutes early.")) + "</p>" +
       '<div class="code">' + b.code + "</div>" +
       '<p style="font-size:12.5px;color:var(--muted2)">' + t("احتفظ بالكود — هيتطلب منك على الباب.", "Keep the code — we ask for it at the door.") + "</p>" +
       '<div style="display:grid;gap:10px;margin-top:20px">' +
@@ -277,7 +305,7 @@
     var phone = (document.getElementById("fPhone").value || "").replace(/\s|-/g, "");
     var err = document.getElementById("err");
     if (name.length < 2) { err.textContent = t("اكتب اسمك", "Please write your name"); err.style.display = "block"; return; }
-    if (!/^01[0-9]{9}$/.test(phone)) { err.textContent = t("رقم الموبايل لازم ١١ رقم ويبدأ بـ٠١", "The mobile number must be 11 digits and start with 01"); err.style.display = "block"; return; }
+    if (!/^01[0-9]{9}$/.test(phone)) { err.textContent = t("رقم الموبايل لازم 11 رقم ويبدأ بـ01", "The mobile number must be 11 digits and start with 01"); err.style.display = "block"; return; }
     var code = "SF-" + String(Math.floor(1000 + Math.random() * 8999));
     var rec = { code: code, name: name, phone: phone, kind: state.mode, at: new Date().toISOString() };
     var when = "", waText = "";
@@ -302,7 +330,7 @@
     renderAll();
   }
 
-  /* ---------- events ---------- */
+  /* ---------- الأحداث ---------- */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-book],[data-session],[data-plan],[data-pick],[data-day]");
     if (!b) return;
