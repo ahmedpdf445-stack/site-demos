@@ -97,32 +97,60 @@ window.CLINIC_CONFIG = {
   ],
   "hours_by_day": [
     {
-      "open": "09:00",
-      "close": "00:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "00:00"
+        }
+      ]
     },
     {
-      "open": "09:00",
-      "close": "00:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "00:00"
+        }
+      ]
     },
     {
-      "open": "09:00",
-      "close": "00:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "00:00"
+        }
+      ]
     },
     {
-      "open": "09:00",
-      "close": "00:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "00:00"
+        }
+      ]
     },
     {
-      "open": "09:00",
-      "close": "00:00"
+      "windows": [
+        {
+          "open": "09:00",
+          "close": "00:00"
+        }
+      ]
     },
     {
-      "open": "14:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "14:00",
+          "close": "22:00"
+        }
+      ]
     },
     {
-      "open": "14:00",
-      "close": "22:00"
+      "windows": [
+        {
+          "open": "14:00",
+          "close": "22:00"
+        }
+      ]
     }
   ]
 };
