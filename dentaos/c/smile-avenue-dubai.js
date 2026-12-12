@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "10:00",
   "close": "21:00",
-  "days_off": [
-    6
-  ],
+  "days_off": [],
   "area": "Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Smile+Avenue+Dubai+Dubai",
@@ -101,5 +99,32 @@ window.CLINIC_CONFIG = {
       "name": "Hollywood smile",
       "price": 0
     }
+  ],
+  "hours_by_day": [
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "open": "10:00",
+      "close": "21:00"
+    },
+    null
   ]
 };
