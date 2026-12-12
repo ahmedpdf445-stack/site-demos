@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة — شيب فاكتوري جيم</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dash.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffc400'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%230a0a0b'%3ESF%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="logo">
+      <span class="m">SF</span>
+      <span><b>Shape Factory</b><small id="sideSub">لوحة إدارة الجيم</small></span>
+    </div>
+    <nav class="snav">
+      <a class="on" href="#today" data-en="Today">النهاردة</a>
+      <a href="#roster" data-en="Attendance">الحضور</a>
+      <a href="#signups" data-en="Signups">التسجيلات</a>
+      <a href="#members" data-en="Memberships">الاشتراكات</a>
+      <a href="#coaches" data-en="Coaches">الكباتن</a>
+    </nav>
+    <div class="foot">
+      <span data-en="Forge · gym operations">Forge · تشغيل الجيم</span>
+      <a href="../shape-factory-nabq/" data-en="Open the gym page ↗">افتح صفحة الجيم ↗</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <h1 id="gymName">شيب فاكتوري جيم</h1>
+      <span class="date" id="todayLabel"></span>
+      <span class="sp"></span>
+      <span class="pill" id="openPill"></span>
+      <button class="ghost" id="langBtn">EN</button>
+    </div>
+
+    <div class="wrap">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid2">
+        <div>
+          <div class="panel" id="today">
+            <div class="hd"><h2 data-en="Today's sessions">حصص النهاردة</h2><span class="sp"></span><small id="sessCount"></small></div>
+            <div id="sessList"></div>
+            <div class="legend"><span><i style="background:var(--yellow)"></i><span data-en="booked">محجوز</span></span><span><i style="background:var(--red)"></i><span data-en="full">كامل</span></span></div>
+          </div>
+
+          <div class="panel" id="weekchart">
+            <div class="hd"><h2 data-en="Bookings across the week">الحجوزات على مدار الأسبوع</h2></div>
+            <div class="bd"><div class="chart" id="chart"></div></div>
+          </div>
+
+          <div class="panel" id="coaches">
+            <div class="hd"><h2 data-en="Coach schedules">جدول الكباتن</h2><span class="sp"></span><small id="coachDay"></small></div>
+            <div class="bd"><div class="coachgrid" id="coachGrid"></div></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" id="roster">
+            <div class="hd"><h2 id="rosterTitle" data-en="Attendance">كشف الحضور</h2><span class="sp"></span><small id="rosterSub"></small></div>
+            <div class="bd" id="rosterBody"></div>
+          </div>
+
+          <div class="panel" id="signups">
+            <div class="hd"><h2 data-en="New signups">تسجيلات جديدة</h2><span class="sp"></span><small data-en="today">النهاردة</small></div>
+            <div class="bd" id="signupBody"></div>
+          </div>
+
+          <div class="panel" id="members">
+            <div class="hd"><h2 data-en="Memberships expiring">اشتراكات بتخلص</h2><span class="sp"></span><small data-en="next 10 days">خلال ١٠ أيام</small></div>
+            <div class="bd" id="expBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("gym") || "shape-factory-nabq";
+  var s = document.createElement("script");
+  s.src = "../" + slug + "/assets/data.js";
+  s.onload = function () { window.__boot && window.__boot(); };
+  s.onerror = function () {
+    document.getElementById("sessList").innerHTML = '<div class="empty">لم يتم العثور على بيانات الجيم: ' + slug + "</div>";
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<script src="assets/dash.js"></script>
+</body>
+</html>

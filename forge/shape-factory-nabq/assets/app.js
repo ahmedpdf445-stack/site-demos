@@ -1,0 +1,335 @@
+/* Shape Factory Gym — public page behaviour */
+(function () {
+  var G = SF.GYM;
+  var LANG = localStorage.getItem("sf.lang") || "ar";
+  var STORE = "sf.bookings";
+
+  var DAY_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var DAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MON_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function t(ar, en) { return LANG === "ar" ? ar : en; }
+  function dayName(d) { return LANG === "ar" ? DAY_AR[d.getDay()] : DAY_EN[d.getDay()]; }
+  function dateLabel(d) {
+    var m = LANG === "ar" ? MON_AR[d.getMonth()] : MON_EN[d.getMonth()];
+    return dayName(d) + " " + d.getDate() + " " + m;
+  }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function sameDay(a, b) { return SF.dateKey(a) === SF.dateKey(b); }
+
+  function bookings() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
+  }
+  function saveBooking(b) {
+    var all = bookings(); all.push(b);
+    localStorage.setItem(STORE, JSON.stringify(all));
+  }
+  function bookedCount(sessionId) {
+    return bookings().filter(function (b) { return b.sessionId === sessionId; }).length;
+  }
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-en]").forEach(function (el) {
+      if (!el.dataset.ar) el.dataset.ar = el.innerHTML;
+      el.innerHTML = LANG === "ar" ? el.dataset.ar : el.dataset.en;
+    });
+    document.getElementById("langBtn").textContent = LANG === "ar" ? "EN" : "ع";
+    renderAll();
+  }
+  document.getElementById("langBtn").addEventListener("click", function () {
+    LANG = LANG === "ar" ? "en" : "ar";
+    localStorage.setItem("sf.lang", LANG);
+    applyLang();
+  });
+
+  /* ---------- renderers ---------- */
+  function renderTicker() {
+    var items = LANG === "ar"
+      ? ["حديد وأوزان", "لياقة وتخسيس", "تمرين شخصي", "متابعة أونلاين", "عرض الـ٣ شهور — خصم ٢٠٪", "نبق · العرب سات"]
+      : ["Weights", "Fitness & fat loss", "Personal training", "Online follow-up", "3 months — 20% off", "Nabq · Al-Arab Sat"];
+    var html = items.map(function (i) { return "<span>" + i + "</span>"; }).join("");
+    document.getElementById("ticker").innerHTML = html + html;
+  }
+
+  function renderHero() {
+    var st = SF.openState(new Date());
+    var box = document.getElementById("heroMeta");
+    var chips = [];
+    chips.push('<span class="chip ' + (st.open ? "" : "closed") + '"><span class="dot"></span>' +
+      (st.open
+        ? t("مفتوح دلوقتي — لحد " + st.closesAt, "Open now — until " + st.closesAt)
+        : t("مقفول — بيفتح " + st.opensAt, "Closed — opens " + st.opensAt)) + "</span>");
+    chips.push('<span class="chip"><b>4.4 ★</b> ' + t("على جوجل", "on Google") + "</span>");
+    chips.push('<span class="chip">' + t("كابتن أحمد سلامه · كابتن زيزو خليفه", "Coach Ahmed Salama · Coach Zizo Khalifa") + "</span>");
+    box.innerHTML = chips.join("");
+  }
+
+  function sessionRow(s, opts) {
+    var now = new Date();
+    var startMin = SF.minutes(s.start);
+    var endMin = SF.minutes(s.end);
+    var curMin = now.getHours() * 60 + now.getMinutes();
+    var isToday = s.date === SF.dateKey(now);
+    var past = isToday && curMin > endMin;
+    var extra = bookedCount(s.id);
+    var taken = Math.min(s.cap, s.booked + extra);
+    var full = taken >= s.cap;
+    var prog = G.programs[s.program];
+    var coach = G.coaches.filter(function (c) { return c.id === s.coach; })[0];
+    var coachName = LANG === "ar" ? coach.nameAr : coach.nameEn;
+    var initial = LANG === "ar" ? coachName.replace("كابتن ", "").charAt(0) : coachName.replace("Coach ", "").charAt(0);
+    var btn = past
+      ? '<button class="btn sm ghost" disabled>' + t("خلصت", "Done") + "</button>"
+      : full
+        ? '<button class="btn sm ghost" disabled>' + t("كامل", "Full") + "</button>"
+        : '<button class="btn sm" data-session="' + s.id + '">' + t("احجز", "Book") + "</button>";
+    return '<article class="sess' + (past ? " past" : "") + '">' +
+      '<div class="time">' + s.start + "<small>" + t("لحد ", "to ") + s.end + "</small></div>" +
+      '<div class="what"><b>' + prog[LANG] + "</b><span>" + prog["note" + (LANG === "ar" ? "Ar" : "En")] + "</span></div>" +
+      '<div class="coach"><span class="av">' + initial + "</span><span>" + coachName + "</span></div>" +
+      '<div class="spots">' + (full
+        ? '<span class="full">' + t("الحصة كاملة", "Session full") + "</span>"
+        : "<b>" + (s.cap - taken) + "</b> " + t("من " + s.cap + " فاضي", "of " + s.cap + " free")) + "</div>" +
+      '<div class="act">' + btn + "</div></article>";
+  }
+
+  function renderToday() {
+    var now = new Date();
+    var list = SF.sessionsFor(now);
+    var st = SF.openState(now);
+    document.getElementById("daybar").innerHTML =
+      '<span class="today-date">' + dateLabel(now) + "</span>" +
+      '<span class="sep"></span>' +
+      '<span class="muted">' + t("مواعيد النهاردة: " + G.hours[now.getDay()].open + " — " + G.hours[now.getDay()].close, "Today: " + G.hours[now.getDay()].open + " — " + G.hours[now.getDay()].close) + "</span>" +
+      '<span class="spacer"></span>' +
+      '<span class="chip ' + (st.open ? "" : "closed") + '"><span class="dot"></span>' + (st.open ? t("مفتوح", "Open") : t("مقفول", "Closed")) + "</span>";
+    document.getElementById("todayList").innerHTML = list.map(function (s) { return sessionRow(s); }).join("");
+  }
+
+  var weekOffset = 0;
+  function renderWeek() {
+    var today = new Date();
+    var tabs = [], days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(today, i);
+      days.push(d);
+      var cls = "tab" + (i === weekOffset ? " on" : "") + (sameDay(d, today) ? " today" : "");
+      tabs.push('<button class="' + cls + '" data-day="' + i + '">' + dayName(d) + "<small>" + d.getDate() + " " + (LANG === "ar" ? MON_AR[d.getMonth()] : MON_EN[d.getMonth()]) + "</small></button>");
+    }
+    document.getElementById("weekTabs").innerHTML = tabs.join("");
+    var sel = days[weekOffset];
+    document.getElementById("weekList").innerHTML = SF.sessionsFor(sel).map(function (s) { return sessionRow(s); }).join("");
+  }
+
+  function renderPlans() {
+    document.getElementById("plans").innerHTML = G.plans.map(function (p) {
+      var hot = p.id === "quarter";
+      var badge = LANG === "ar" ? p.badgeAr : p.badgeEn;
+      var items = (LANG === "ar" ? p.itemsAr : p.itemsEn).map(function (i) { return "<li>" + i + "</li>"; }).join("");
+      return '<div class="plan' + (hot ? " hot" : "") + '">' +
+        (badge ? '<span class="badge">' + badge + "</span>" : "") +
+        "<h3>" + p[LANG] + "</h3>" +
+        '<div class="per">' + (LANG === "ar" ? p.perAr : p.perEn) + "</div>" +
+        "<ul>" + items + "</ul>" +
+        '<button class="btn' + (hot ? "" : " ghost") + '" data-plan="' + p.id + '">' + t("اختار الباقة", "Choose this") + "</button></div>";
+    }).join("");
+  }
+
+  function renderCoaches() {
+    document.getElementById("coaches").innerHTML = G.coaches.map(function (c) {
+      var name = LANG === "ar" ? c.nameAr : c.nameEn;
+      return '<div class="coach"><div class="ph">' + name.replace(/كابتن |Coach /, "").charAt(0) + "</div><div>" +
+        "<h3>" + name + "</h3>" +
+        '<div class="role">' + (LANG === "ar" ? c.roleAr : c.roleEn) + "</div>" +
+        "<p>" + (LANG === "ar" ? c.bioAr : c.bioEn) + "</p>" +
+        '<a class="link" target="_blank" rel="noopener" href="https://wa.me/' + c.wa + '">' + t("كلّم الكابتن على الواتساب", "Message the coach") + " ←</a>" +
+        "</div></div>";
+    }).join("");
+  }
+
+  function renderPlace() {
+    document.getElementById("addr").textContent = LANG === "ar" ? G.addressAr : G.addressEn;
+    document.getElementById("mapsLink").href = G.mapsUrl;
+    document.getElementById("contacts").innerHTML = G.coaches.map(function (c) {
+      return '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/' + c.wa + '">' +
+        t("واتساب ", "WhatsApp ") + c.phone + "</a>";
+    }).join("") + '<a class="btn ghost sm" href="tel:+2' + G.coaches[0].phone + '">' + t("اتصال", "Call") + "</a>";
+
+    var now = new Date();
+    var rows = "";
+    for (var i = 0; i < 7; i++) {
+      var d = (now.getDay() + i) % 7;
+      var h = G.hours[d];
+      rows += '<tr class="' + (i === 0 ? "now" : "") + '"><td>' + (LANG === "ar" ? DAY_AR[d] : DAY_EN[d]) + "</td><td>" + h.open + " — " + h.close + "</td></tr>";
+    }
+    document.getElementById("hoursTable").innerHTML = rows;
+    document.getElementById("waMobile").href = "https://wa.me/" + G.coaches[0].wa;
+  }
+
+  function renderAll() {
+    renderTicker(); renderHero(); renderToday(); renderWeek(); renderPlans(); renderCoaches(); renderPlace();
+  }
+
+  /* ---------- booking sheet ---------- */
+  var overlay = document.getElementById("overlay");
+  var sheetBody = document.getElementById("sheetBody");
+  var sheetTitle = document.getElementById("sheetTitle");
+  var stepsEl = document.getElementById("steps");
+  var state = { mode: null, session: null, plan: null, step: 1, name: "", phone: "" };
+
+  function openSheet() { overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
+  function closeSheet() { overlay.classList.remove("open"); document.body.style.overflow = ""; state = { mode: null, session: null, plan: null, step: 1, name: "", phone: "" }; }
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+  function findSession(id) {
+    var now = new Date();
+    for (var d = 0; d < 9; d++) {
+      var hit = SF.sessionsFor(addDays(now, d)).filter(function (x) { return x.id === id; })[0];
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function upcomingSessions(count) {
+    var out = [], now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    for (var d = 0; d < 8 && out.length < count; d++) {
+      SF.sessionsFor(addDays(now, d)).forEach(function (s) {
+        if (d === 0 && SF.minutes(s.end) <= cur) return;
+        if (s.booked + bookedCount(s.id) >= s.cap) return;
+        out.push(s);
+      });
+    }
+    return out.slice(0, count);
+  }
+
+  function stepMarks(n) {
+    stepsEl.innerHTML = [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? "on" : "") + '"></i>'; }).join("");
+  }
+
+  function sessionLabel(s) {
+    var d = new Date(s.date + "T00:00:00");
+    return dateLabel(d) + " · " + s.start + " — " + s.end;
+  }
+
+  function drawStep() {
+    stepMarks(state.step);
+    if (state.step === 1) {
+      sheetTitle.textContent = t("اختار حصتك", "Pick your session");
+      var opts = upcomingSessions(8).map(function (s) {
+        var prog = G.programs[s.program];
+        return '<button data-pick="' + s.id + '"><span><b>' + prog[LANG] + "</b><small>" + sessionLabel(s) + "</small></span>" +
+          '<span class="n">' + s.start + "</span></button>";
+      }).join("");
+      sheetBody.innerHTML = '<div class="pick">' + opts + "</div>" +
+        '<p class="plans-note">' + t("كل الحصص بتبدأ في معادها. لو مش عضو، اختار حصة تجريبية وهنستقبلك.", "Every session starts on time. Not a member yet? Pick a trial session and we will meet you at the door.") + "</p>";
+      return;
+    }
+    if (state.step === 2) {
+      sheetTitle.textContent = state.mode === "plan" ? t("بياناتك", "Your details") : t("آخر خطوة", "One last step");
+      var summary = "";
+      if (state.mode === "plan") {
+        var p = G.plans.filter(function (x) { return x.id === state.plan; })[0];
+        summary = '<div class="summary"><div><span>' + t("الباقة", "Plan") + "</span><b>" + p[LANG] + "</b></div>" +
+          "<div><span>" + t("المدة", "Length") + "</span><b>" + (LANG === "ar" ? p.perAr : p.perEn) + "</b></div></div>";
+      } else {
+        var s = state.session;
+        var prog = G.programs[s.program];
+        var coach = G.coaches.filter(function (c) { return c.id === s.coach; })[0];
+        summary = '<div class="summary">' +
+          "<div><span>" + t("الحصة", "Session") + "</span><b>" + prog[LANG] + "</b></div>" +
+          "<div><span>" + t("المعاد", "Time") + "</span><b>" + sessionLabel(s) + "</b></div>" +
+          "<div><span>" + t("الكابتن", "Coach") + "</span><b>" + (LANG === "ar" ? coach.nameAr : coach.nameEn) + "</b></div>" +
+          "</div>";
+      }
+      sheetBody.innerHTML = summary +
+        '<div class="field"><label>' + t("الاسم", "Name") + '</label><input id="fName" autocomplete="name" placeholder="' + t("اسمك", "Your name") + '" value="' + (state.name || "") + '"></div>' +
+        '<div class="field"><label>' + t("الموبايل", "Mobile") + '</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + (state.phone || "") + '"><span class="hint">' + t("هنبعتلك تأكيد على الواتساب.", "We send your confirmation on WhatsApp.") + "</span></div>" +
+        '<div id="err" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none"></div>' +
+        '<button class="btn" id="confirmBtn">' + t("أكّد الحجز", "Confirm booking") + "</button>";
+      document.getElementById("confirmBtn").addEventListener("click", confirmBooking);
+      return;
+    }
+    // step 3 done
+    stepMarks(3);
+    sheetTitle.textContent = t("تم", "Done");
+    var b = state.result;
+    sheetBody.innerHTML = '<div class="done"><div class="tick">✓</div>' +
+      "<h3>" + (state.mode === "plan" ? t("طلب الاشتراك وصل", "Membership request in") : t("مكانك محجوز", "Your place is booked")) + "</h3>" +
+      "<p>" + (state.mode === "plan"
+        ? t("الكابتن هيكلمك على " + b.phone + " يأكد السعر ويحدد أول يوم.", "A coach will call you on " + b.phone + " to confirm the price and your first day.")
+        : t("حصتك " + b.when + ". تعالى قبل المعاد بـ١٠ دقايق.", "Your session is " + b.when + ". Come 10 minutes early.")) + "</p>" +
+      '<div class="code">' + b.code + "</div>" +
+      '<p style="font-size:12.5px;color:var(--muted2)">' + t("احتفظ بالكود — هيتطلب منك على الباب.", "Keep the code — we ask for it at the door.") + "</p>" +
+      '<div style="display:grid;gap:10px;margin-top:20px">' +
+      '<a class="btn" target="_blank" rel="noopener" href="' + b.wa + '">' + t("ابعت التأكيد على واتساب", "Send the confirmation on WhatsApp") + "</a>" +
+      '<button class="btn ghost" id="closeDone">' + t("تمام", "Close") + "</button></div></div>";
+    document.getElementById("closeDone").addEventListener("click", closeSheet);
+  }
+
+  function confirmBooking() {
+    var name = (document.getElementById("fName").value || "").trim();
+    var phone = (document.getElementById("fPhone").value || "").replace(/\s|-/g, "");
+    var err = document.getElementById("err");
+    if (name.length < 2) { err.textContent = t("اكتب اسمك", "Please write your name"); err.style.display = "block"; return; }
+    if (!/^01[0-9]{9}$/.test(phone)) { err.textContent = t("رقم الموبايل لازم ١١ رقم ويبدأ بـ٠١", "The mobile number must be 11 digits and start with 01"); err.style.display = "block"; return; }
+    var code = "SF-" + String(Math.floor(1000 + Math.random() * 8999));
+    var rec = { code: code, name: name, phone: phone, kind: state.mode, at: new Date().toISOString() };
+    var when = "", waText = "";
+    if (state.mode === "plan") {
+      var p = G.plans.filter(function (x) { return x.id === state.plan; })[0];
+      rec.plan = p.id;
+      waText = t("اشتراك جديد في شيب فاكتوري: " + p.ar + " — " + name + " — " + phone + " — " + code,
+                  "New membership at Shape Factory: " + p.en + " — " + name + " — " + phone + " — " + code);
+    } else {
+      var s = state.session;
+      rec.sessionId = s.id;
+      rec.session = s;
+      when = sessionLabel(s);
+      waText = t("حجز حصة في شيب فاكتوري: " + G.programs[s.program].ar + " — " + when + " — " + name + " — " + phone + " — " + code,
+                  "Session booking at Shape Factory: " + G.programs[s.program].en + " — " + when + " — " + name + " — " + phone + " — " + code);
+    }
+    rec.when = when;
+    saveBooking(rec);
+    state.result = { code: code, phone: phone, when: when, wa: "https://wa.me/" + G.coaches[0].wa + "?text=" + encodeURIComponent(waText) };
+    state.step = 3;
+    drawStep();
+    renderAll();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-book],[data-session],[data-plan],[data-pick],[data-day]");
+    if (!b) return;
+    if (b.dataset.day !== undefined && b.classList.contains("tab")) {
+      weekOffset = Number(b.dataset.day); renderWeek(); return;
+    }
+    if (b.dataset.session) {
+      var s = findSession(b.dataset.session);
+      if (!s) return;
+      state = { mode: "session", session: s, plan: null, step: 2 };
+      openSheet(); drawStep(); return;
+    }
+    if (b.dataset.plan) {
+      state = { mode: "plan", session: null, plan: b.dataset.plan, step: 2 };
+      openSheet(); drawStep(); return;
+    }
+    if (b.dataset.pick) {
+      var sess = upcomingSessions(40).filter(function (x) { return x.id === b.dataset.pick; })[0];
+      if (!sess) return;
+      state.session = sess; state.mode = "session"; state.step = 2; drawStep(); return;
+    }
+    if (b.dataset.book) {
+      state = { mode: "trial", session: null, plan: null, step: 1 };
+      openSheet(); drawStep(); return;
+    }
+  });
+
+  applyLang();
+  setInterval(function () { renderHero(); renderToday(); }, 60000);
+})();

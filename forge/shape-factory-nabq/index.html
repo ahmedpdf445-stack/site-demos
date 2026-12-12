@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>شيب فاكتوري جيم — نبق، شرم الشيخ</title>
+<meta name="description" content="شيب فاكتوري جيم في نبق، شرم الشيخ. حديد ولياقة وتخسيس مع كابتن أحمد سلامه وكابتن زيزو خليفه. احجز حصتك أونلاين.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffc400'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%230a0a0b'%3ESF%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Shape Factory Gym">
+      <span class="brand-mark">SF</span>
+      <span class="brand-txt">
+        <b>Shape Factory</b>
+        <span data-en="Gym · Nabq, Sharm El-Sheikh">جيم · نبق، شرم الشيخ</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#today" data-en="Today">النهاردة</a>
+      <a href="#week" data-en="This week">الأسبوع</a>
+      <a href="#plans" data-en="Memberships">الاشتراكات</a>
+      <a href="#coaches" data-en="Coaches">المدربين</a>
+      <a href="#place" data-en="Find us">مكانا</a>
+    </nav>
+    <div class="top-actions">
+      <button class="lang" id="langBtn" aria-label="Switch language">EN</button>
+      <button class="btn sm" data-book="trial" data-en="Book a session">احجز حصة</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow" data-en="Nabq · Sharm El-Sheikh">نبق · شرم الشيخ</span>
+        <h1>
+          <span data-en="Build it">ابني جسمك</span>
+          <em data-en="at the Factory">في المصنع</em>
+        </h1>
+        <p class="hero-sub" data-en="Weights, fitness and fat loss with Coach Ahmed Salama and Coach Zizo Khalifa. Book your session from your phone, pick your time, and walk in knowing your coach is waiting.">
+          حديد ولياقة وتخسيس مع كابتن أحمد سلامه وكابتن زيزو خليفه. احجز حصتك من موبايلك، اختار معادك، وادخل الجيم وكابتنك مستنيك.
+        </p>
+        <div class="hero-meta" id="heroMeta"></div>
+        <div class="hero-cta">
+          <button class="btn" data-book="trial" data-en="Book a free trial">احجز حصة تجريبية</button>
+          <a class="btn ghost" href="#today" data-en="See today's sessions">شوف حصص النهاردة</a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <div class="frame">
+          <img src="assets/img/floor.jpg" alt="صالة شيب فاكتوري جيم في نبق" width="800" height="600">
+        </div>
+        <div class="rating"><i>★</i> <span>4.4</span> <span class="muted" style="color:#a7a7ad;font-weight:600" data-en="19 Google reviews">١٩ تقييم على جوجل</span></div>
+        <div class="stamp" data-en="Est. in Nabq">من قلب نبق</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker"></div>
+  </div>
+
+  <section id="today">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-en="On the floor today">على أرض المصنع النهاردة</span>
+          <h2 data-en="Today's sessions">حصص النهاردة</h2>
+          <p data-en="Four sessions a day, two coaches. Pick a time and take your place.">أربع حصص في اليوم مع كابتن من اتنين. اختار معادك وخد مكانك.</p>
+        </div>
+        <button class="btn ghost sm" data-book="trial" data-en="Not a member yet?">مش عضو لسه؟</button>
+      </div>
+      <div class="daybar" id="daybar"></div>
+      <div class="sessions" id="todayList"></div>
+    </div>
+  </section>
+
+  <section id="week" class="tight" style="background:var(--ink2);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-en="Plan your week">رتّب أسبوعك</span>
+          <h2 data-en="This week at the Factory">الأسبوع في المصنع</h2>
+        </div>
+      </div>
+      <div class="tabs" id="weekTabs"></div>
+      <div class="sessions" id="weekList"></div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-en="Memberships">الاشتراكات</span>
+          <h2 data-en="Join the Factory">اشترك في المصنع</h2>
+          <p data-en="Open access during opening hours, a programme from your coach, and the 3-month offer the gym runs.">دخول حر طول مواعيد العمل، برنامج من الكابتن، وعرض الـ٣ شهور اللي الجيم بيعمله.</p>
+        </div>
+      </div>
+      <div class="plans" id="plans"></div>
+      <p class="plans-note" data-en="Prices are confirmed at the desk — send your number and the coach will tell you straight away.">الأسعار بتتأكد من الاستقبال — ابعت رقمك والكابتن هيقولك على طول.</p>
+    </div>
+  </section>
+
+  <section id="coaches" class="tight" style="background:var(--ink2);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-en="The coaches">الكباتن</span>
+          <h2 data-en="Who is on the floor">مين اللي على الأرض</h2>
+        </div>
+      </div>
+      <div class="coaches" id="coaches"></div>
+    </div>
+  </section>
+
+  <section id="place">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-en="Find us">مكانا</span>
+          <h2 data-en="Nabq, Al-Arab Sat">نبق، العرب سات</h2>
+        </div>
+        <a class="btn ghost sm" id="mapsLink" target="_blank" rel="noopener" data-en="Open in Google Maps">افتح على الخريطة</a>
+      </div>
+      <div class="place">
+        <div class="card">
+          <h3 data-en="Address">العنوان</h3>
+          <p class="addr" id="addr"></p>
+          <div class="contact-row" id="contacts"></div>
+        </div>
+        <div class="card">
+          <h3 data-en="Opening hours">مواعيد العمل</h3>
+          <table class="hours" id="hoursTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <h2 data-en="Your place is waiting. Take it.">مكانك مستنيك. خده.</h2>
+      <button class="btn" data-book="trial" data-en="Book a session now">احجز حصتك دلوقتي</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcol">
+      <b>Shape Factory Gym</b>
+      <span data-en="Nabq, Al-Arab Sat, Sharm El-Sheikh">نبق، العرب سات، شرم الشيخ</span>
+      <span>01004290565 · 01064335492</span>
+    </div>
+    <div class="fcol">
+      <b data-en="Sessions">الحصص</b>
+      <a href="#today" data-en="Today">النهاردة</a>
+      <a href="#week" data-en="This week">الأسبوع</a>
+      <a href="#plans" data-en="Memberships">الاشتراكات</a>
+    </div>
+    <div class="fcol">
+      <b data-en="The gym">الجيم</b>
+      <a href="#coaches" data-en="Coaches">المدربين</a>
+      <a href="#place" data-en="Find us">مكانا</a>
+      <a href="dashboard/" id="dashLink" data-en="Staff dashboard">لوحة الإدارة</a>
+    </div>
+    <div class="fine">
+      <span data-en="Shape Factory Gym, Nabq, Sharm El-Sheikh. Booking and memberships run on Forge.">شيب فاكتوري جيم، نبق، شرم الشيخ. الحجز والاشتراكات شغالين على Forge.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-bar">
+  <button class="btn" data-book="trial" data-en="Book a session">احجز حصة</button>
+  <a class="btn wa" id="waMobile" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="sheetTitle"></h3>
+      <button class="x" id="sheetClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
