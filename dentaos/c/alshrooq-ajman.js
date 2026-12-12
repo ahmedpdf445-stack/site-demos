@@ -162,7 +162,7 @@ window.CLINIC_CONFIG = {
       "windows": [
         {
           "open": "09:00",
-          "close": "13:00"
+          "close": "13:30"
         },
         {
           "open": "16:00",
