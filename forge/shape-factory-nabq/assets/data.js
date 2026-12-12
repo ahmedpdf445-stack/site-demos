@@ -30,14 +30,8 @@ window.SF = (function () {
     followers: "2.6K",
     /* صور الجيم نفسها، من صفحة الجيم على فيسبوك: صورة الغلاف وقصص الأعضاء */
     gallery: [
-      { src: "assets/img/cover.jpg", capAr: "صالة المصنع في نبق", capEn: "The floor in Nabq" },
-      { src: "assets/img/story-1.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-2.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-3.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-4.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-5.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-6.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" },
-      { src: "assets/img/story-7.jpg", capAr: "من قصص الأعضاء", capEn: "A member's story" }
+      { src: "assets/img/cover.jpg", capAr: "الصالة الرئيسية", capEn: "The main floor" },
+      { src: "assets/img/floor2.jpg", capAr: "الأجهزة وأرضية التمرين", capEn: "Equipment and training floor" }
     ],
     coaches: [
       {
