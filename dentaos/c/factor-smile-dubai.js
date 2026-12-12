@@ -86,17 +86,17 @@ window.CLINIC_CONFIG = {
     },
     {
       "id": "s14",
-      "name": "Dental implant with placement",
+      "name": "B&B implant with placement",
       "price": 3500
     },
     {
       "id": "s15",
-      "name": "Zoom whitening",
+      "name": "ZOOM 4 whitening (22% off)",
       "price": 2350
     },
     {
       "id": "s16",
-      "name": "Check-up",
+      "name": "Factor Smile check-up",
       "price": 799
     }
   ],
