@@ -26,13 +26,13 @@ window.CLINIC_CONFIG = {
   "services": [
     {
       "id": "s1",
-      "name": "Consultation",
+      "name": "Check-up and cleaning (from)",
       "price": 99
     },
     {
       "id": "s2",
       "name": "Zoom teeth whitening",
-      "price": 1200
+      "price": 0
     },
     {
       "id": "s3",
