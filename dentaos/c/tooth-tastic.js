@@ -25,21 +25,6 @@ window.CLINIC_CONFIG = {
   ],
   "services": [
     {
-      "id": "s1",
-      "name": "Root canal treatment",
-      "price": 350
-    },
-    {
-      "id": "s2",
-      "name": "Root canal, filling, X-ray and cleaning package",
-      "price": 799
-    },
-    {
-      "id": "s3",
-      "name": "Package with Emax crown",
-      "price": 999
-    },
-    {
       "id": "s4",
       "name": "Consultation",
       "price": 0
@@ -57,7 +42,7 @@ window.CLINIC_CONFIG = {
     {
       "id": "s7",
       "name": "Teeth whitening",
-      "price": 0
+      "price": 549
     },
     {
       "id": "s8",
