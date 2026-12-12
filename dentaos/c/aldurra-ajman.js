@@ -5,8 +5,8 @@ window.CLINIC_CONFIG = {
   "language": "ar",
   "currency": "AED",
   "slot_minutes": 30,
-  "open": "09:00",
-  "close": "21:00",
+  "open": "10:00",
+  "close": "23:00",
   "days_off": [],
   "area": "Liwara 2, Ajman",
   "timezone": "Asia/Dubai",
@@ -84,6 +84,33 @@ window.CLINIC_CONFIG = {
       "id": "s13",
       "name": "Emergency visit",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    {
+      "open": "10:00",
+      "close": "23:00"
+    },
+    {
+      "open": "10:00",
+      "close": "23:00"
+    },
+    {
+      "open": "10:00",
+      "close": "23:00"
+    },
+    {
+      "open": "10:00",
+      "close": "23:00"
+    },
+    {
+      "open": "10:00",
+      "close": "23:00"
+    },
+    null,
+    {
+      "open": "10:00",
+      "close": "23:00"
     }
   ]
 };
