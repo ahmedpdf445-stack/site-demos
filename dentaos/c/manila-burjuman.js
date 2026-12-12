@@ -8,7 +8,7 @@ window.CLINIC_CONFIG = {
   "open": "10:00",
   "close": "21:00",
   "days_off": [],
-  "area": "Al Karama, Dubai",
+  "area": "BurJuman, Dubai",
   "timezone": "Asia/Dubai",
   "map_link": "https://maps.google.com/?q=Manila+Polyclinic+-+BurJuman",
   "hours_by_day": [
