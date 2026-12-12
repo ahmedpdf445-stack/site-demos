@@ -126,7 +126,7 @@
   }
 
   function renderPlans() {
-    document.getElementById("plans").innerHTML = G.plans.map(function (p) {
+    document.getElementById("planList").innerHTML = G.plans.map(function (p) {
       var hot = p.id === "quarter";
       var badge = LANG === "ar" ? p.badgeAr : p.badgeEn;
       var items = (LANG === "ar" ? p.itemsAr : p.itemsEn).map(function (i) { return "<li>" + i + "</li>"; }).join("");
@@ -140,7 +140,7 @@
   }
 
   function renderCoaches() {
-    document.getElementById("coaches").innerHTML = G.coaches.map(function (c) {
+    document.getElementById("coachList").innerHTML = G.coaches.map(function (c) {
       var name = LANG === "ar" ? c.nameAr : c.nameEn;
       return '<div class="coach"><div class="ph">' + name.replace(/كابتن |Coach /, "").charAt(0) + "</div><div>" +
         "<h3>" + name + "</h3>" +
