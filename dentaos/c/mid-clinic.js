@@ -7,9 +7,7 @@ window.CLINIC_CONFIG = {
   "slot_minutes": 30,
   "open": "12:00",
   "close": "20:00",
-  "days_off": [
-    1
-  ],
+  "days_off": [],
   "area": "City Walk, Dubai",
   "timezone": "Asia/Dubai",
   "rating": 4.8,
@@ -86,6 +84,33 @@ window.CLINIC_CONFIG = {
       "id": "s13",
       "name": "Emergency visit",
       "price": 0
+    }
+  ],
+  "hours_by_day": [
+    {
+      "open": "12:00",
+      "close": "20:00"
+    },
+    null,
+    {
+      "open": "12:00",
+      "close": "20:00"
+    },
+    {
+      "open": "12:00",
+      "close": "20:00"
+    },
+    {
+      "open": "12:00",
+      "close": "20:00"
+    },
+    {
+      "open": "12:00",
+      "close": "20:00"
+    },
+    {
+      "open": "12:00",
+      "close": "20:00"
     }
   ]
 };
