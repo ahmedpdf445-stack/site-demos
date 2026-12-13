@@ -1,5 +1,5 @@
 window.CLINIC_CONFIG = {
-  "name": "عيادة الفيروز للأسنان والتقويم | Al-Fairooz Dental & Orthodontics",
+  "name": "عيادات الفيروز لطب وتقويم الأسنان",
   "phone": "",
   "country_code": "966",
   "language": "ar",

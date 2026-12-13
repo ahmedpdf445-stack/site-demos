@@ -1,5 +1,5 @@
 window.CLINIC_CONFIG = {
-  "name": "مجمع عيادات العلاج التخصصي لطب الأسنان",
+  "name": "SDTC",
   "phone": "",
   "country_code": "966",
   "language": "ar",
